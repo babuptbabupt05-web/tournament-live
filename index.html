@@ -14,149 +14,146 @@
       --muted: #93a4b8;
       --accent: #00e676;
       --accent-2: #2979ff;
-      --warn: #ffb300;
       --danger: #ff5252;
+      --warn: #ffb300;
     }
 
     * {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
 
     body {
-      background: radial-gradient(circle at top, #112238 0%, var(--bg) 55%);
-      color: var(--text);
       min-height: 100vh;
-      padding-bottom: 48px;
+      background:
+        radial-gradient(circle at top right, rgba(41, 121, 255, 0.16), transparent 42%),
+        radial-gradient(circle at bottom left, rgba(0, 230, 118, 0.12), transparent 45%),
+        var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      padding: 16px;
+    }
+
+    .app {
+      max-width: 920px;
+      margin: 0 auto;
     }
 
     header {
-      position: sticky;
-      top: 0;
-      z-index: 20;
-      backdrop-filter: blur(12px);
-      background: rgba(8, 13, 20, 0.85);
-      border-bottom: 1px solid var(--border);
-      padding: 14px 16px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 10px;
+      gap: 12px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      margin-bottom: 16px;
     }
 
-    .brand {
+    .brand h1 {
+      font-size: 1.35rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .header-actions {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
-    .live-dot {
-      width: 10px;
-      height: 10px;
-      border-radius: 50%;
+    button, input, select {
+      font-family: inherit;
+      color: var(--text);
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 13px;
+      font-size: 0.9rem;
+    }
+
+    button {
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
       background: var(--accent);
-      box-shadow: 0 0 12px var(--accent);
-      animation: pulse 1.6s infinite;
+      color: #05110b;
+      border-color: transparent;
     }
 
-    @keyframes pulse {
-      0%, 100% { transform: scale(1); opacity: 1; }
-      50% { transform: scale(1.35); opacity: 0.65; }
+    .btn-blue {
+      background: var(--accent-2);
+      color: #ffffff;
+      border-color: transparent;
     }
 
-    h1 {
-      font-size: 1.05rem;
-      letter-spacing: 1px;
-      font-weight: 800;
+    .btn-danger {
+      background: rgba(255, 82, 82, 0.16);
+      color: #ff8a80;
+      border-color: rgba(255, 82, 82, 0.35);
     }
 
-    .container {
-      max-width: 920px;
-      margin: 0 auto;
-      padding: 16px;
-      display: grid;
-      gap: 16px;
+    .tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+      overflow-x: auto;
+      padding-bottom: 4px;
     }
 
-    .card {
+    .tab-btn {
+      background: var(--card);
+      color: var(--muted);
+      border: 1px solid var(--border);
+      padding: 10px 16px;
+      border-radius: 12px;
+      white-space: nowrap;
+    }
+
+    .tab-btn.active {
+      background: var(--card-2);
+      color: var(--text);
+      border-color: var(--accent);
+    }
+
+    .panel {
+      display: none;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 16px;
-      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.35);
     }
 
-    .card-header {
+    .panel.active {
+      display: block;
+    }
+
+    .section-top {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
-      gap: 8px;
+      gap: 10px;
       margin-bottom: 14px;
     }
 
-    .card-title {
-      font-size: 0.95rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.6px;
-      color: var(--accent);
-    }
-
-    .btn {
-      border: none;
-      border-radius: 10px;
-      padding: 9px 14px;
-      font-size: 0.85rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.12s ease, opacity 0.15s ease;
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .btn:active { transform: scale(0.97); }
-    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-
-    .btn-primary { background: var(--accent); color: #05120b; }
-    .btn-secondary { background: var(--card-2); color: var(--text); border: 1px solid var(--border); }
-    .btn-blue { background: var(--accent-2); color: #fff; }
-    .btn-danger { background: rgba(255, 82, 82, 0.16); color: var(--danger); border: 1px solid rgba(255, 82, 82, 0.35); }
-
-    .live-banner {
-      background: linear-gradient(135deg, rgba(0, 230, 118, 0.15), rgba(41, 121, 255, 0.15));
-      border: 1px solid rgba(0, 230, 118, 0.35);
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 800;
-      letter-spacing: 0.6px;
-      text-transform: uppercase;
-    }
-
-    .badge-live { background: rgba(0, 230, 118, 0.2); color: var(--accent); }
-    .badge-ft { background: rgba(147, 164, 184, 0.2); color: var(--text); }
-    .badge-up { background: rgba(41, 121, 255, 0.22); color: #82b1ff; }
-
-    .match-scoreboard {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-      margin: 14px 0;
-      text-align: center;
-    }
-
-    .team-box {
-      background: rgba(8, 13, 20, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 1
+    .section-top h2 {
+      font-size
