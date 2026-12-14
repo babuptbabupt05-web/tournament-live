@@ -121,7 +121,7 @@ const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(3
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const $ = id => document.getElementById(id);
 
-const DEFAULT_TEAMS = ["Soldiers", "Zenix", "Los", "Kulappully Blasters", "Santos"];
+const DEFAULT_TEAMS = ["Soldiers", "Los Santos", "Zenix", "Kulappully Blasters"];
 let data = { teams: [], matches: [], adjustments: {}, players: [], events: [] };
 let isAdmin = false, tab = "home", loaded = false, pendingRender = false;
 let adminSel = { matchId: "", teamId: "" };
@@ -130,14 +130,20 @@ function normalise(d) {
   d = d || {};
   const teams = (d.teams || []).map(t => typeof t === "string" ? { id: t, name: t } : { id: t.id ?? t.name, name: t.name ?? t.id });
   const matches = (d.matches || []).map(m => ({
-    id: m.id ?? uid(), home: m.home, away: m.away,
-    hs: m.hs ?? null, as: m.as ?? null,
+    id: m.id ?? uid(),
+    home: m.home,
+    away: m.away,
+    hs: m.hs ?? null,
+    as: m.as ?? null,
     status: ["upcoming", "live", "ft"].includes(m.status) ? m.status : "upcoming",
     round: m.round || "League"
   }));
   return { teams, matches, adjustments: d.adjustments || {}, players: d.players || [], events: d.events || [] };
 }
-const tName = id => (data.teams.find(t => t.id === id) || {}).name || "Unknown";
+const tName = id => {
+  const found = data.teams.find(t => t.id === id);
+  return found ? found.name : (id || "Unknown");
+};
 const pById = id => data.players.find(p => p.id === id);
 
 async function save() {
@@ -181,7 +187,7 @@ function playerStats() {
 const scoreTxt = m => m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`;
 const badge = s => s === "live" ? '<span class="badge b-live">LIVE</span>' : s === "ft" ? '<span class="badge b-ft">FT</span>' : '<span class="badge b-up">UPCOMING</span>';
 
-function matchCard(m) {
+function matchCard(m, idx = 0) {
   const ev = data.events.filter(e => e.matchId === m.id).sort((a, b) => (a.minute || 0) - (b.minute || 0));
   const side = tid => ev.filter(e => (pById(e.playerId) || {}).teamId === tid).map(e => {
     const p = pById(e.playerId); if (!p) return "";
@@ -189,13 +195,14 @@ function matchCard(m) {
       : `<div>${esc(p.name)}<span class="y"></span>${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`;
   }).join("");
   const hasEv = ev.length > 0;
+  const label = `Match ${idx + 1} · ${m.round || "League"}`;
   return `<div class="card match">
     <div class="row"><div class="t">${esc(tName(m.home))}</div><div class="score">${scoreTxt(m)}</div><div class="t r">${esc(tName(m.away))}</div></div>
     ${hasEv ? `<div class="ev"><div>${side(m.home)}</div><div>${side(m.away)}</div></div>` : ""}
-    <div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(m.round)}</span></span>
+    <div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(label)}</span></span>
     <button class="btn wa sm" data-act="shareMatch" data-id="${esc(m.id)}">Share</button></div></div>`;
 }
-const list = (arr, empty) => arr.length ? arr.map(matchCard).join("") : `<div class="empty">${empty}</div>`;
+const list = (arr, empty) => arr.length ? arr.map((m, i) => matchCard(m, i)).join("") : `<div class="empty">${empty}</div>`;
 
 function pointsTable() {
   const t = table();
@@ -316,7 +323,7 @@ document.addEventListener("focusout", () => { if (pendingRender) setTimeout(() =
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
 const wa = text => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
-const SITE = "https://tournament-live.netlify.app";
+const SITE = window.location.origin;
 const val = id => ($(id) ? $(id).value : "");
 function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
 
