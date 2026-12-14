@@ -1,468 +1,106 @@
-<DOCTYPE html>
+<!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>TOURNAMENT LIVE</title>
-  <style>
-    :root {
-      --bg: #080d14;
-      --card: #101926;
-      --card-2: #162233;
-      --border: rgba(255, 255, 255, 0.09);
-      --text: #f3f7fc;
-      --muted: #93a4b8;
-      --accent: #00e676;
-      --accent-2: #2979ff;
-      --danger: #ff5252;
-      --warn: #ffb300;
-    }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
-    body {
-      min-height: 100vh;
-      background:
-        radial-gradient(circle at top right, rgba(41, 121, 255, 0.16), transparent 42%),
-        radial-gradient(circle at bottom left, rgba(0, 230, 118, 0.12), transparent 45%),
-        var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      padding: 16px;
-    }
-
-    .app {
-      max-width: 920px;
-      margin: 0 auto;
-    }
-
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px 18px;
-      margin-bottom: 16px;
-    }
-
-    .brand h1 {
-      font-size: 1.35rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--accent);
-    }
-
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 2px;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    button, input, select {
-      font-family: inherit;
-      color: var(--text);
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 9px 13px;
-      font-size: 0.9rem;
-    }
-
-    button {
-      cursor: pointer;
-      font-weight: 600;
-      transition: transform 0.12s ease, opacity 0.15s ease, background 0.15s ease;
-    }
-
-    button:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #05110b;
-      border-color: transparent;
-    }
-
-    .btn-blue {
-      background: var(--accent-2);
-      color: #ffffff;
-      border-color: transparent;
-    }
-
-    .btn-danger {
-      background: rgba(255, 82, 82, 0.16);
-      color: #ff8a80;
-      border-color: rgba(255, 82, 82, 0.35);
-    }
-
-    .tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 16px;
-      overflow-x: auto;
-      padding-bottom: 4px;
-    }
-
-    .tab-btn {
-      background: var(--card);
-      color: var(--muted);
-      border: 1px solid var(--border);
-      padding: 10px 16px;
-      border-radius: 12px;
-      white-space: nowrap;
-    }
-
-    .tab-btn.active {
-      background: var(--card-2);
-      color: var(--text);
-      border-color: var(--accent);
-    }
-
-    .panel {
-      display: none;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 16px;
-    }
-
-    .panel.active {
-      display: block;
-    }
-
-    .section-top {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .section-top h2 {
-      font-size: 1.05rem;
-    }
-
-    .badge {
-      display: inline-block;
-      padding: 3px 9px;
-      border-radius: 999px;
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .badge-live {
-      background: rgba(0, 230, 118, 0.16);
-      color: var(--accent);
-    }
-
-    .badge-ft {
-      background: rgba(147, 164, 184, 0.18);
-      color: #cfd8e3;
-    }
-
-    .badge-up {
-      background: rgba(41, 121, 255, 0.18);
-      color: #82b1ff;
-    }
-
-    .match-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .match-meta {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 0.8rem;
-      color: var(--muted);
-    }
-
-    .match-scoreboard {
-      display: grid;
-      grid-template-columns: 1fr auto 1fr;
-      align-items: center;
-      gap: 12px;
-      margin: 14px 0;
-      text-align: center;
-    }
-
-    .team-box {
-      background: rgba(8, 13, 20, 0.55);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px 8px;
-    }
-
-    .team-name {
-      font-weight: 700;
-      font-size: 0.98rem;
-      word-break: break-word;
-    }
-
-    .score-box {
-      font-size: 1.5rem;
-      font-weight: 800;
-      padding: 6px 14px;
-      border-radius: 12px;
-      background: rgba(8, 13, 20, 0.75);
-      border: 1px solid var(--border);
-      min-width: 86px;
-    }
-
-    .match-footer {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .table-wrap {
-      overflow-x: auto;
-    }
-
-    table {
-      width: 100%;
-      border-collapse: collapse;
-      font-size: 0.9rem;
-    }
-
-    th, td {
-      padding: 11px 10px;
-      text-align: left;
-      border-bottom: 1px solid var(--border);
-    }
-
-    th {
-      color: var(--muted);
-      font-size: 0.78rem;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-    }
-
-    .pts-cell {
-      font-weight: 800;
-      color: var(--accent);
-    }
-
-    .admin-box {
-      display: grid;
-      gap: 12px;
-      margin-top: 10px;
-    }
-
-    .admin-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-      gap: 8px;
-      align-items: center;
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 12px;
-      padding: 12px;
-    }
-
-    .status-note {
-      font-size: 0.85rem;
-      color: var(--muted);
-      margin-top: 10px;
-    }
-
-    .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-      z-index: 50;
-    }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
-
-    .modal {
-      width: 100%;
-      max-width: 400px;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 16px;
-      padding: 18px;
-    }
-
-    .modal h3 {
-      margin-bottom: 6px;
-    }
-
-    .modal p {
-      font-size: 0.84rem;
-      color: var(--muted);
-      margin-bottom: 14px;
-    }
-
-    .field {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-      margin-bottom: 12px;
-    }
-
-    .field label {
-      font-size: 0.82rem;
-      color: var(--muted);
-    }
-
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 8px;
-    }
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#060b17">
+<title>TOURNAMENT LIVE</title>
+<style>
+:root{--bg:#060b17;--card:#0e1730;--card2:#131f3d;--line:#1f2d52;--txt:#e8eefc;--mut:#8b9bc2;--neon:#39ff88;--red:#ff4d6d;--yel:#ffd23f;--blue:#4da3ff}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:15px}
+body{padding-bottom:env(safe-area-inset-bottom,0)}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0a1226,#060b17);border-bottom:1px solid var(--line);padding:calc(10px + env(safe-area-inset-top,0)) 14px 8px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:8px}
+h1{margin:0;font-size:19px;letter-spacing:1.5px;font-weight:900}
+h1 span{color:var(--neon)}
+.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:5px;animation:pulse 1.2s infinite}
+@keyframes pulse{50%{opacity:.25}}
+nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav button{flex:0 0 auto;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
+nav button.on{background:var(--neon);color:#04110a;border-color:var(--neon)}
+main{max-width:900px;margin:0 auto;padding:14px}
+h2{font-size:15px;margin:18px 0 10px;color:var(--neon);text-transform:uppercase;letter-spacing:1px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
+.stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
+.stat b{display:block;font-size:26px;color:var(--neon)}
+.stat small{color:var(--mut)}
+.match .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
+.match .t{font-weight:700;overflow-wrap:anywhere}
+.match .t.r{text-align:right}
+.score{background:#050a16;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:20px;font-weight:900;min-width:78px;text-align:center}
+.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:var(--mut);font-size:12px;flex-wrap:wrap}
+.badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
+.b-live{background:var(--red);color:#fff}.b-ft{background:#22305a;color:var(--txt)}.b-up{background:#14335a;color:var(--blue)}
+.ev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:8px}
+.ev div:last-child{text-align:right}
+.ev .y{display:inline-block;width:9px;height:12px;background:var(--yel);border-radius:2px;vertical-align:middle;margin-left:3px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line)}
+th{color:var(--mut);font-size:11px;text-transform:uppercase}
+td.n,th.n{text-align:left}
+tr.q td:first-child{box-shadow:inset 3px 0 var(--neon)}
+.scroll{overflow-x:auto}
+button.btn,a.btn{background:var(--neon);color:#04110a;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
+button.btn.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
+button.btn.wa{background:#25d366;color:#04210f}
+button.btn.dng{background:var(--red);color:#fff}
+button.btn.sm{padding:6px 10px;font-size:12px}
+input,select{background:#050a16;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;width:100%;min-width:0}
+input[type=number]{width:62px;text-align:center}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;align-items:end}
+.form label{font-size:11px;color:var(--mut);display:block;margin-bottom:3px}
+.rowflex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.mut{color:var(--mut)}.empty{color:var(--mut);text-align:center;padding:18px}
+.pl{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 0;border-bottom:1px solid var(--line)}
+.pl:last-child{border:0}
+.chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:12px;margin-left:5px}
+.chip.g{color:var(--neon)}.chip.y{color:var(--yel)}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.7);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
+.modal.on{display:flex}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:360px}
+.err{color:var(--red);font-size:13px;min-height:18px;margin:6px 0}
+.toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--card2);border:1px solid var(--neon);color:var(--txt);padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:90%}
+.hide{display:none!important}
+</style>
 </head>
 <body>
-  <div class="app">
-    <header>
-      <div class="brand">
-        <h1>TOURNAMENT LIVE</h1>
-        <p id="syncStatus">Connecting live scores...</p>
-      </div>
-      <div class="header-actions">
-        <span id="adminBadge" class="badge badge-live" style="display:none;">Admin Active</span>
-        <button id="adminBtn" class="btn-blue" type="button">Admin Login</button>
-        <button id="logoutBtn" class="btn-danger" type="button" style="display:none;">Logout</button>
-      </div>
-    </header>
-
-    <div class="tabs">
-      <button class="tab-btn active" data-tab="fixtures" type="button">Fixtures & Live</button>
-      <button class="tab-btn" data-tab="standings" type="button">Points Table</button>
-      <button class="tab-btn" data-tab="admin" id="adminTabBtn" type="button" style="display:none;">Admin Controls</button>
-    </div>
-
-    <section id="fixtures" class="panel active">
-      <div class="section-top">
-        <h2>Matches</h2>
-        <button id="shareAllBtn" type="button">Share Standings on WhatsApp</button>
-      </div>
-      <div id="matchesList"></div>
-    </section>
-
-    <section id="standings" class="panel">
-      <div class="section-top">
-        <h2>Points Table</h2>
-        <span style="font-size:0.82rem; color:var(--muted);">Win = 3 pts · Draw = 1 pt</span>
-      </div>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr>
-              <th>#</th>
-              <th>Team</th>
-              <th>P</th>
-              <th>W</th>
-              <th>D</th>
-              <th>L</th>
-              <th>GF</th>
-              <th>GA</th>
-              <th>GD</th>
-              <th>Pts</th>
-            </tr>
-          </thead>
-          <tbody id="standingsBody"></tbody>
-        </table>
-      </div>
-    </section>
-
-    <section id="admin" class="panel">
-      <div class="section-top">
-        <h2>Admin Controls</h2>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button id="shuffleBtn" class="btn-blue" type="button">Shuffle Fixtures</button>
-          <button id="resetScoresBtn" class="btn-danger" type="button">Reset Scores</button>
-        </div>
-      </div>
-      <p style="font-size:0.84rem; color:var(--muted);">
-        Update scores or status (Upcoming, Live, Full Time) and save to sync across devices.
-      </p>
-      <div id="adminMatchesList" class="admin-box"></div>
-      <div id="adminNotice" class="status-note"></div>
-    </section>
-  </div>
-
-  <div id="loginModal" class="modal-backdrop">
-    <div class="modal">
-      <h3>Admin Login</h3>
-      <p>Sign in with your authorized admin account to manage fixtures and scores.</p>
-      <form id="loginForm">
-        <div class="field">
-          <label for="adminEmail">Email</label>
-          <input id="adminEmail" type="email" value="epsi2261@gmail.com" required />
-        </div>
-        <div class="field">
-          <label for="adminPassword">Password</label>
-          <input id="adminPassword" type="password" placeholder="Enter password" required />
-        </div>
-        <div id="loginError" style="color:#ff8a80; font-size:0.82rem; margin-bottom:8px;"></div>
-        <div class="modal-actions">
-          <button id="closeModalBtn" type="button">Cancel</button>
-          <button class="btn-primary" type="submit">Sign In</button>
-        </div>
-      </form>
+<header>
+  <div class="top">
+    <h1>TOURNAMENT <span>LIVE</span></h1>
+    <div class="rowflex">
+      <span id="whoami" class="mut" style="font-size:12px"></span>
+      <button class="btn alt sm" id="authBtn" data-act="auth">Admin Login</button>
     </div>
   </div>
+  <nav id="nav"></nav>
+</header>
+<main id="view"></main>
 
-  <script type="module">
-    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-    import {
-      getAuth,
-      signInWithEmailAndPassword,
-      signOut,
-      onAuthStateChanged
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-    import {
-      getFirestore,
-      doc,
-      setDoc,
-      onSnapshot
-    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+<div class="modal" id="loginModal">
+  <div class="box">
+    <h2 style="margin-top:0">Admin Login</h2>
+    <div style="display:grid;gap:8px">
+      <input id="lEmail" type="email" placeholder="Admin email" autocomplete="username">
+      <input id="lPass" type="password" placeholder="Password" autocomplete="current-password">
+    </div>
+    <div class="err" id="lErr"></div>
+    <div class="rowflex">
+      <button class="btn" data-act="doLogin">Login</button>
+      <button class="btn alt" data-act="closeLogin">Cancel</button>
+    </div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
 
-    const ADMIN_EMAIL = "epsi2261@gmail.com";
-    const TEAMS = [
-      "Soldiers",
-      "Zenix",
-      "Los",
-      "Kulappully Blasters",
-      "Santos"
-    ];
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+import { getFirestore, doc, onSnapshot, setDoc } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+import { getAuth, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
 
-    // Replace with your Firebase Web App config from project "new-powers-tournament"
 const firebaseConfig = {
   apiKey: "AIzaSyDS1_44wXvmdD3LWNWVS5YTNkSuZuiKjXQ",
   authDomain: "new-powers-tournament.firebaseapp.com",
@@ -473,379 +111,314 @@ const firebaseConfig = {
   measurementId: "G-MNQBLX30N5"
 };
 
-    const app = initializeApp(firebaseConfig);
-    const auth = getAuth(app);
-    const db = getFirestore(app);
-    const tournamentDocRef = doc(db, "tournaments", "main");
+const ADMIN_EMAIL = "epsi2261@gmail.com";
+const app = initializeApp(firebaseConfig);
+const db = getFirestore(app);
+const auth = getAuth(app);
+const ref = doc(db, "tournaments", "main");
 
-    let state = {
-      matches: createRoundRobinFixtures(TEAMS)
-    };
-    let isAdmin = false;
-    let localOnlyMode = false;
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const $ = id => document.getElementById(id);
 
-    const syncStatusEl = document.getElementById("syncStatus");
-    const adminBtn = document.getElementById("adminBtn");
-    const logoutBtn = document.getElementById("logoutBtn");
-    const adminBadge = document.getElementById("adminBadge");
-    const adminTabBtn = document.getElementById("adminTabBtn");
-    const loginModal = document.getElementById("loginModal");
-    const loginForm = document.getElementById("loginForm");
-    const loginError = document.getElementById("loginError");
-    const matchesListEl = document.getElementById("matchesList");
-    const standingsBodyEl = document.getElementById("standingsBody");
-    const adminMatchesListEl = document.getElementById("adminMatchesList");
-    const adminNoticeEl = document.getElementById("adminNotice");
+const DEFAULT_TEAMS = ["Soldiers", "Zenix", "Los", "Kulappully Blasters", "Santos"];
+let data = { teams: [], matches: [], adjustments: {}, players: [], events: [] };
+let isAdmin = false, tab = "home", loaded = false, pendingRender = false;
+let adminSel = { matchId: "", teamId: "" };
 
-    function createRoundRobinFixtures(teams) {
-      const list = [...teams];
-      if (list.length % 2 !== 0) list.push("BYE");
-      const n = list.length;
-      const rounds = n - 1;
-      const half = n / 2;
-      const fixtures = [];
-      let matchNo = 1;
+function normalise(d) {
+  d = d || {};
+  const teams = (d.teams || []).map(t => typeof t === "string" ? { id: t, name: t } : { id: t.id ?? t.name, name: t.name ?? t.id });
+  const matches = (d.matches || []).map(m => ({
+    id: m.id ?? uid(), home: m.home, away: m.away,
+    hs: m.hs ?? null, as: m.as ?? null,
+    status: ["upcoming", "live", "ft"].includes(m.status) ? m.status : "upcoming",
+    round: m.round || "League"
+  }));
+  return { teams, matches, adjustments: d.adjustments || {}, players: d.players || [], events: d.events || [] };
+}
+const tName = id => (data.teams.find(t => t.id === id) || {}).name || "Unknown";
+const pById = id => data.players.find(p => p.id === id);
 
-      for (let r = 0; r < rounds; r++) {
-        for (let i = 0; i < half; i++) {
-          const home = list[i];
-          const away = list[n - 1 - i];
-          if (home !== "BYE" && away !== "BYE") {
-            fixtures.push({
-              id: `m-${matchNo}`,
-              matchNo: matchNo++,
-              round: r + 1,
-              home,
-              away,
-              homeScore: 0,
-              awayScore: 0,
-              status: "Upcoming"
-            });
-          }
-        }
-        const fixed = list[0];
-        const rest = list.slice(1);
-        rest.unshift(rest.pop());
-        list.splice(0, list.length, fixed, ...rest);
-      }
-      return fixtures;
+async function save() {
+  try { await setDoc(ref, data, { merge: true }); }
+  catch (e) { toast("Save failed: " + (e.code || e.message)); }
+}
+onSnapshot(ref, snap => {
+  if (snap.exists()) data = normalise(snap.data());
+  else data = normalise({ teams: DEFAULT_TEAMS });
+  loaded = true;
+  safeRender();
+}, err => { $("view").innerHTML = `<div class="empty">Could not load data: ${esc(err.code || err.message)}</div>`; });
+
+onAuthStateChanged(auth, u => {
+  if (u && (u.email || "").toLowerCase() !== ADMIN_EMAIL) { signOut(auth); isAdmin = false; return; }
+  isAdmin = !!u;
+  $("authBtn").textContent = isAdmin ? "Logout" : "Admin Login";
+  $("whoami").textContent = isAdmin ? "Admin" : "";
+  if (!isAdmin && tab === "admin") tab = "home";
+  safeRender();
+});
+
+function table() {
+  const rows = {};
+  data.teams.forEach(t => rows[t.id] = { id: t.id, name: t.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, adj: Number(data.adjustments[t.id]) || 0 });
+  data.matches.filter(m => m.status === "ft" && rows[m.home] && rows[m.away]).forEach(m => {
+    const h = rows[m.home], a = rows[m.away], hs = Number(m.hs) || 0, as = Number(m.as) || 0;
+    h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+    if (hs > as) { h.w++; a.l++; } else if (hs < as) { a.w++; h.l++; } else { h.d++; a.d++; }
+  });
+  return Object.values(rows).map(r => ({ ...r, gd: r.gf - r.ga, pts: r.w * 3 + r.d + r.adj }))
+    .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.name.localeCompare(b.name));
+}
+function playerStats() {
+  return data.players.map(p => ({
+    ...p,
+    goals: data.events.filter(e => e.playerId === p.id && e.type === "goal").length,
+    yellows: data.events.filter(e => e.playerId === p.id && e.type === "yellow").length
+  }));
+}
+const scoreTxt = m => m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`;
+const badge = s => s === "live" ? '<span class="badge b-live">LIVE</span>' : s === "ft" ? '<span class="badge b-ft">FT</span>' : '<span class="badge b-up">UPCOMING</span>';
+
+function matchCard(m) {
+  const ev = data.events.filter(e => e.matchId === m.id).sort((a, b) => (a.minute || 0) - (b.minute || 0));
+  const side = tid => ev.filter(e => (pById(e.playerId) || {}).teamId === tid).map(e => {
+    const p = pById(e.playerId); if (!p) return "";
+    return e.type === "goal" ? `<div>⚽ ${esc(p.name)}${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`
+      : `<div>${esc(p.name)}<span class="y"></span>${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`;
+  }).join("");
+  const hasEv = ev.length > 0;
+  return `<div class="card match">
+    <div class="row"><div class="t">${esc(tName(m.home))}</div><div class="score">${scoreTxt(m)}</div><div class="t r">${esc(tName(m.away))}</div></div>
+    ${hasEv ? `<div class="ev"><div>${side(m.home)}</div><div>${side(m.away)}</div></div>` : ""}
+    <div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(m.round)}</span></span>
+    <button class="btn wa sm" data-act="shareMatch" data-id="${esc(m.id)}">Share</button></div></div>`;
+}
+const list = (arr, empty) => arr.length ? arr.map(matchCard).join("") : `<div class="empty">${empty}</div>`;
+
+function pointsTable() {
+  const t = table();
+  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>
+  ${t.map((r, i) => `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="n"><b>${esc(r.name)}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gd > 0 ? "+" : ""}${r.gd}</td><td><b style="color:var(--neon)">${r.pts}</b>${r.adj ? `<small class="mut"> (${r.adj > 0 ? "+" : ""}${r.adj})</small>` : ""}</td></tr>`).join("") || '<tr><td colspan="8" class="empty">No teams yet</td></tr>'}
+  </tbody></table></div><div class="rowflex"><button class="btn wa" data-act="shareTable">Share Points Table</button><span class="mut" style="font-size:12px">Win 3 · Draw 1 · Top 2 reach the Final</span></div>`;
+}
+function scorersView() {
+  const s = playerStats().sort((a, b) => b.goals - a.goals || b.yellows - a.yellows || a.name.localeCompare(b.name));
+  if (!s.length) return '<div class="empty">No players added yet.</div>';
+  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Player</th><th class="n">Team</th><th>⚽</th><th>🟨</th></tr></thead><tbody>
+  ${s.map((p, i) => `<tr><td>${i + 1}</td><td class="n"><b>${esc(p.name)}</b></td><td class="n mut">${esc(tName(p.teamId))}</td><td><b style="color:var(--neon)">${p.goals}</b></td><td style="color:var(--yel)">${p.yellows}</td></tr>`).join("")}
+  </tbody></table></div>`;
+}
+function teamsView() {
+  if (!data.teams.length) return '<div class="empty">No teams yet.</div>';
+  const stats = playerStats();
+  return data.teams.map(t => {
+    const ps = stats.filter(p => p.teamId === t.id).sort((a, b) => b.goals - a.goals || b.yellows - a.yellows || a.name.localeCompare(b.name));
+    return `<div class="card"><div class="rowflex"><b style="font-size:16px">${esc(t.name)}</b><span class="sp"></span><span class="mut">${ps.length} player${ps.length === 1 ? "" : "s"}</span></div>
+    ${ps.length ? ps.map(p => `<div class="pl"><span>${esc(p.name)}</span><span>${p.goals ? `<span class="chip g">⚽ ${p.goals}</span>` : ""}${p.yellows ? `<span class="chip y">🟨 ${p.yellows}</span>` : ""}</span></div>`).join("") : '<div class="mut" style="padding:8px 0">No players added yet.</div>'}</div>`;
+  }).join("");
+}
+function homeView() {
+  const live = data.matches.filter(m => m.status === "live"), up = data.matches.filter(m => m.status === "upcoming").slice(0, 3), fin = data.matches.filter(m => m.status === "ft").slice(-3).reverse();
+  const goals = data.events.filter(e => e.type === "goal").length;
+  return `<div class="grid">
+    <div class="stat"><b>${data.teams.length}</b><small>Teams</small></div>
+    <div class="stat"><b>${data.matches.length}</b><small>Matches</small></div>
+    <div class="stat"><b>${data.matches.filter(m => m.status === "ft").length}</b><small>Played</small></div>
+    <div class="stat"><b>${goals}</b><small>Goals Scored</small></div></div>
+  <h2><span class="live-dot"></span>Live Now</h2>${list(live, "No live matches right now.")}
+  <h2>Upcoming</h2>${list(up, "No upcoming matches.")}
+  <h2>Recent Results</h2>${list(fin, "No results yet.")}
+  <div style="margin-top:12px"><button class="btn wa" data-act="shareSite">Share on WhatsApp</button></div>`;
+}
+
+const opts = (arr, sel, ph) => (ph ? `<option value="">${esc(ph)}</option>` : "") + arr.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("");
+function adminView() {
+  const teamOpts = data.teams.map(t => [t.id, t.name]);
+  const matchOpts = data.matches.map(m => [m.id, `${tName(m.home)} v ${tName(m.away)} (${m.status.toUpperCase()})`]);
+  const selMatch = data.matches.find(m => m.id === adminSel.matchId);
+  const evPlayers = selMatch ? data.players.filter(p => p.teamId === selMatch.home || p.teamId === selMatch.away) : [];
+  const stats = playerStats();
+  return `
+  <h2>Teams</h2><div class="card">
+    <div class="rowflex"><input id="newTeam" placeholder="New team name" style="flex:1"><button class="btn" data-act="addTeam">Add Team</button></div>
+    ${data.teams.map(t => `<div class="pl"><span>${esc(t.name)}</span><span class="rowflex">
+      <input type="number" id="adj-${esc(t.id)}" value="${Number(data.adjustments[t.id]) || 0}" title="Bonus / penalty points">
+      <button class="btn alt sm" data-act="saveAdj" data-id="${esc(t.id)}">Set ±Pts</button>
+      <button class="btn dng sm" data-act="delTeam" data-id="${esc(t.id)}">Remove</button></span></div>`).join("")}
+  </div>
+
+  <h2>Fixtures</h2><div class="card">
+    <div class="form">
+      <div><label>Home</label><select id="fxH">${opts(teamOpts, "", "Select")}</select></div>
+      <div><label>Away</label><select id="fxA">${opts(teamOpts, "", "Select")}</select></div>
+      <div><label>Round</label><input id="fxR" placeholder="League / Final"></div>
+      <button class="btn" data-act="addFixture">Add Fixture</button></div>
+    <div class="rowflex" style="margin-top:10px">
+      <button class="btn alt" data-act="genRR">Generate Round-Robin</button>
+      <button class="btn alt" data-act="shuffle">Shuffle Fixtures</button>
+      <button class="btn dng" data-act="resetScores">Reset Scores</button></div>
+  </div>
+
+  <h2>Edit Matches</h2>
+  ${data.matches.map(m => `<div class="card"><div class="rowflex"><b class="sp">${esc(tName(m.home))} v ${esc(tName(m.away))}</b>
+    <input type="number" min="0" id="hs-${esc(m.id)}" value="${m.hs ?? ""}" placeholder="0"> <span>-</span>
+    <input type="number" min="0" id="as-${esc(m.id)}" value="${m.as ?? ""}" placeholder="0">
+    <select id="st-${esc(m.id)}" style="width:auto">${opts([["upcoming", "Upcoming"], ["live", "Live"], ["ft", "FT"]], m.status)}</select>
+    <button class="btn sm" data-act="saveMatch" data-id="${esc(m.id)}">Save</button>
+    <button class="btn dng sm" data-act="delMatch" data-id="${esc(m.id)}">✕</button></div></div>`).join("") || '<div class="empty">No fixtures yet.</div>'}
+
+  <h2>Squads</h2><div class="card">
+    <div class="form">
+      <div><label>Team</label><select id="plT">${opts(teamOpts, adminSel.teamId, "Select team")}</select></div>
+      <div><label>Player name</label><input id="plN" placeholder="Player name"></div>
+      <button class="btn" data-act="addPlayer">Add Player</button></div>
+    ${data.teams.map(t => { const ps = stats.filter(p => p.teamId === t.id); return ps.length ? `<div style="margin-top:12px"><b>${esc(t.name)}</b>${ps.map(p => `<div class="pl"><span>${esc(p.name)} <span class="chip g">⚽ ${p.goals}</span><span class="chip y">🟨 ${p.yellows}</span></span><button class="btn dng sm" data-act="delPlayer" data-id="${esc(p.id)}">Remove</button></div>`).join("")}</div>` : ""; }).join("")}
+  </div>
+
+  <h2>Goals &amp; Cards</h2><div class="card">
+    <div class="form">
+      <div><label>Match</label><select id="evM" data-act-change="evMatch">${opts(matchOpts, adminSel.matchId, "Select match")}</select></div>
+      <div><label>Player</label><select id="evP">${opts(evPlayers.map(p => [p.id, `${p.name} (${tName(p.teamId)})`]), "", selMatch ? "Select player" : "Pick match first")}</select></div>
+      <div><label>Event</label><select id="evT">${opts([["goal", "⚽ Goal"], ["yellow", "🟨 Yellow card"]], "goal")}</select></div>
+      <div><label>Minute</label><input id="evMin" type="number" min="0" max="130" placeholder="optional"></div>
+      <button class="btn" data-act="addEvent">Record</button></div>
+    <p class="mut" style="font-size:12px;margin:8px 0 0">Goal events are tracked separately — they do not change the match score above.</p>
+    ${data.events.length ? `<div style="margin-top:10px">${[...data.events].reverse().map(e => { const p = pById(e.playerId), m = data.matches.find(x => x.id === e.matchId); return `<div class="pl"><span>${e.type === "goal" ? "⚽" : "🟨"} ${esc(p ? p.name : "Removed player")} <span class="mut">· ${m ? esc(tName(m.home)) + " v " + esc(tName(m.away)) : "Removed match"}${e.minute ? " · " + esc(e.minute) + "'" : ""}</span></span><button class="btn dng sm" data-act="delEvent" data-id="${esc(e.id)}">Undo</button></div>`; }).join("")}</div>` : ""}
+  </div>`;
+}
+
+const TABS = [["home", "Home"], ["live", "Live Scores"], ["fixtures", "Fixtures"], ["results", "Results"], ["table", "Points Table"], ["teams", "Teams & Players"], ["scorers", "Top Scorers"]];
+function render() {
+  const tabs = isAdmin ? [...TABS, ["admin", "Admin"]] : TABS;
+  $("nav").innerHTML = tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-id="${k}">${l}</button>`).join("");
+  if (!loaded) { $("view").innerHTML = '<div class="empty">Loading…</div>'; return; }
+  const M = data.matches;
+  const views = {
+    home: homeView,
+    live: () => `<h2><span class="live-dot"></span>Live Scores</h2>${list(M.filter(m => m.status === "live"), "No live matches right now.")}`,
+    fixtures: () => `<h2>Fixtures</h2>${list(M.filter(m => m.status !== "ft"), "No fixtures scheduled.")}`,
+    results: () => `<h2>Match Results</h2>${list(M.filter(m => m.status === "ft"), "No results yet.")}`,
+    table: () => `<h2>Points Table</h2>${pointsTable()}`,
+    teams: () => `<h2>Teams &amp; Players</h2>${teamsView()}`,
+    scorers: () => `<h2>Top Scorers &amp; Cards</h2>${scorersView()}`,
+    admin: () => isAdmin ? `<h2 style="margin-top:0">Admin Dashboard</h2>${adminView()}` : ""
+  };
+  $("view").innerHTML = (views[tab] || views.home)();
+}
+function safeRender() {
+  const a = document.activeElement;
+  if (tab === "admin" && a && /^(INPUT|SELECT)$/.test(a.tagName) && $("view").contains(a)) { pendingRender = true; return; }
+  pendingRender = false; render();
+}
+document.addEventListener("focusout", () => { if (pendingRender) setTimeout(() => { const a = document.activeElement; if (!(a && /^(INPUT|SELECT)$/.test(a.tagName) && $("view").contains(a))) safeRender(); }, 250); });
+
+function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2600); }
+const wa = text => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
+const SITE = "https://tournament-live.netlify.app";
+const val = id => ($(id) ? $(id).value : "");
+function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+
+const actions = {
+  tab: el => { tab = el.dataset.id; render(); window.scrollTo(0, 0); },
+  auth: () => { if (isAdmin) signOut(auth); else { $("lErr").textContent = ""; $("loginModal").classList.add("on"); } },
+  closeLogin: () => $("loginModal").classList.remove("on"),
+  doLogin: async () => {
+    const email = $("lEmail").value.trim().toLowerCase();
+    if (email !== ADMIN_EMAIL) { $("lErr").textContent = "Only the admin can log in."; return; }
+    try { await signInWithEmailAndPassword(auth, email, $("lPass").value); $("loginModal").classList.remove("on"); $("lPass").value = ""; tab = "admin"; }
+    catch (e) { $("lErr").textContent = "Login failed. Check email/password."; }
+  },
+  shareSite: () => wa(`⚽ TOURNAMENT LIVE\nLive scores, fixtures & points table:\n${SITE}`),
+  shareMatch: el => {
+    const m = data.matches.find(x => x.id === el.dataset.id); if (!m) return;
+    wa(`⚽ ${tName(m.home)} ${m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`} ${tName(m.away)} (${m.status.toUpperCase()})\n${SITE}`);
+  },
+  shareTable: () => wa(`🏆 POINTS TABLE\n` + table().map((r, i) => `${i + 1}. ${r.name} - ${r.pts} pts (P${r.p} GD${r.gd})`).join("\n") + `\n${SITE}`),
+
+  addTeam: () => {
+    const n = val("newTeam").trim(); if (!n) return;
+    if (data.teams.some(t => t.name.toLowerCase() === n.toLowerCase())) return toast("Team already exists");
+    data.teams.push({ id: uid(), name: n }); save(); safeRender();
+  },
+  delTeam: el => {
+    const id = el.dataset.id; if (!confirm(`Remove ${tName(id)} with its fixtures and players?`)) return;
+    const pids = data.players.filter(p => p.teamId === id).map(p => p.id);
+    const mids = data.matches.filter(m => m.home === id || m.away === id).map(m => m.id);
+    data.teams = data.teams.filter(t => t.id !== id);
+    data.matches = data.matches.filter(m => !mids.includes(m.id));
+    data.players = data.players.filter(p => p.teamId !== id);
+    data.events = data.events.filter(e => !pids.includes(e.playerId) && !mids.includes(e.matchId));
+    delete data.adjustments[id]; save(); safeRender();
+  },
+  saveAdj: el => { data.adjustments[el.dataset.id] = parseInt(val("adj-" + el.dataset.id), 10) || 0; save(); toast("Points adjusted"); safeRender(); },
+  addFixture: () => {
+    const h = val("fxH"), a = val("fxA");
+    if (!h || !a || h === a) return toast("Pick two different teams");
+    data.matches.push({ id: uid(), home: h, away: a, hs: null, as: null, status: "upcoming", round: val("fxR").trim() || "Custom" }); save(); safeRender();
+  },
+  genRR: () => {
+    if (data.matches.length && !confirm("Add any missing round-robin fixtures?")) return;
+    const ids = data.teams.map(t => t.id);
+    for (let i = 0; i < ids.length; i++) for (let j = i + 1; j < ids.length; j++) {
+      if (!data.matches.some(m => (m.home === ids[i] && m.away === ids[j]) || (m.home === ids[j] && m.away === ids[i])))
+        data.matches.push({ id: uid(), home: ids[i], away: ids[j], hs: null, as: null, status: "upcoming", round: "League" });
     }
+    save(); safeRender();
+  },
+  shuffle: () => { data.matches = shuffleArr([...data.matches]); save(); safeRender(); toast("Fixtures shuffled"); },
+  resetScores: () => {
+    if (!confirm("Reset all scores and set every match to Upcoming?")) return;
+    data.matches.forEach(m => { m.hs = null; m.as = null; m.status = "upcoming"; }); save(); safeRender();
+  },
+  saveMatch: el => {
+    const m = data.matches.find(x => x.id === el.dataset.id); if (!m) return;
+    const h = val("hs-" + m.id), a = val("as-" + m.id);
+    m.hs = h === "" ? null : Math.max(0, parseInt(h, 10) || 0);
+    m.as = a === "" ? null : Math.max(0, parseInt(a, 10) || 0);
+    m.status = val("st-" + m.id) || "upcoming";
+    if (m.status !== "upcoming") { m.hs = m.hs ?? 0; m.as = m.as ?? 0; }
+    save(); toast("Match saved"); safeRender();
+  },
+  delMatch: el => {
+    if (!confirm("Delete this fixture?")) return;
+    const id = el.dataset.id;
+    data.matches = data.matches.filter(m => m.id !== id); data.events = data.events.filter(e => e.matchId !== id); save(); safeRender();
+  },
+  addPlayer: () => {
+    const t = val("plT"), n = val("plN").trim();
+    adminSel.teamId = t;
+    if (!t || !n) return toast("Select a team and enter a name");
+    if (data.players.some(p => p.teamId === t && p.name.toLowerCase() === n.toLowerCase())) return toast("Player already in squad");
+    data.players.push({ id: uid(), name: n, teamId: t }); save(); safeRender();
+  },
+  delPlayer: el => {
+    const p = pById(el.dataset.id); if (!p || !confirm(`Remove ${p.name} and their goals/cards?`)) return;
+    data.players = data.players.filter(x => x.id !== p.id); data.events = data.events.filter(e => e.playerId !== p.id); save(); safeRender();
+  },
+  addEvent: () => {
+    const mid = val("evM"), pid = val("evP"), type = val("evT"), min = parseInt(val("evMin"), 10);
+    if (!mid || !pid) return toast("Select match and player");
+    data.events.push({ id: uid(), matchId: mid, playerId: pid, type: type === "yellow" ? "yellow" : "goal", minute: isNaN(min) ? null : min });
+    save(); toast(type === "yellow" ? "Yellow card recorded" : "Goal recorded"); safeRender();
+  },
+  delEvent: el => { data.events = data.events.filter(e => e.id !== el.dataset.id); save(); safeRender(); }
+};
 
-    function computeStandings(matches) {
-      const table = {};
-      for (const team of TEAMS) {
-        table[team] = {
-          team,
-          p: 0,
-          w: 0,
-          d: 0,
-          l: 0,
-          gf: 0,
-          ga: 0,
-          gd: 0,
-          pts: 0
-        };
-      }
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || !actions[el.dataset.act]) return;
+  if (!isAdmin && !["tab", "auth", "closeLogin", "doLogin", "shareSite", "shareMatch", "shareTable"].includes(el.dataset.act)) return;
+  actions[el.dataset.act](el);
+});
+document.addEventListener("change", e => {
+  if (e.target.id === "evM" && isAdmin) { adminSel.matchId = e.target.value; pendingRender = false; render(); }
+});
+$("lPass").addEventListener("keydown", e => { if (e.key === "Enter") actions.doLogin(); });
+$("loginModal").addEventListener("click", e => { if (e.target.id === "loginModal") actions.closeLogin(); });
 
-      for (const m of matches) {
-        if (m.status === "Upcoming") continue;
-        const h = table[m.home];
-        const a = table[m.away];
-        if (!h || !a) continue;
-
-        const hs = Number(m.homeScore) || 0;
-        const as = Number(m.awayScore) || 0;
-
-        h.p += 1;
-        a.p += 1;
-        h.gf += hs;
-        h.ga += as;
-        a.gf += as;
-        a.ga += hs;
-
-        if (hs > as) {
-          h.w += 1;
-          a.l += 1;
-          h.pts += 3;
-        } else if (as > hs) {
-          a.w += 1;
-          h.l += 1;
-          a.pts += 3;
-        } else {
-          h.d += 1;
-          a.d += 1;
-          h.pts += 1;
-          a.pts += 1;
-        }
-      }
-
-      return Object.values(table)
-        .map((row) => ({ ...row, gd: row.gf - row.ga }))
-        .sort((x, y) => y.pts - x.pts || y.gd - x.gd || y.gf - x.gf || x.team.localeCompare(y.team));
-    }
-
-    function statusBadgeHtml(status) {
-      if (status === "Live") return `<span class="badge badge-live">Live</span>`;
-      if (status === "FT") return `<span class="badge badge-ft">Full Time</span>`;
-      return `<span class="badge badge-up">Upcoming</span>`;
-    }
-
-    function buildMatchShareText(m) {
-      const statusLabel = m.status === "FT" ? "Full Time" : m.status;
-      return `*TOURNAMENT LIVE*\nMatch ${m.matchNo} (${statusLabel})\n*${m.home}* ${m.homeScore} - ${m.awayScore} *${m.away}*`;
-    }
-
-    function buildStandingsShareText(rows) {
-      const lines = ["*TOURNAMENT LIVE - POINTS TABLE*", ""];
-      rows.forEach((r, idx) => {
-        lines.push(`${idx + 1}. *${r.team}* — ${r.pts} pts (P:${r.p} W:${r.w} D:${r.d} L:${r.l} GD:${r.gd >= 0 ? "+" + r.gd : r.gd})`);
-      });
-      return lines.join("\n");
-    }
-
-    function openWhatsAppShare(text) {
-      const url = `https://wa.me/?text=${encodeURIComponent(text)}`;
-      window.open(url, "_blank", "noopener,noreferrer");
-    }
-
-    function renderMatches() {
-      matchesListEl.innerHTML = state.matches.map((m) => `
-        <div class="match-card">
-          <div class="match-meta">
-            <span>Match ${m.matchNo} · Round ${m.round}</span>
-            ${statusBadgeHtml(m.status)}
-          </div>
-          <div class="match-scoreboard">
-            <div class="team-box">
-              <div class="team-name">${escapeHtml(m.home)}</div>
-            </div>
-            <div class="score-box">${Number(m.homeScore) || 0} : ${Number(m.awayScore) || 0}</div>
-            <div class="team-box">
-              <div class="team-name">${escapeHtml(m.away)}</div>
-            </div>
-          </div>
-          <div class="match-footer">
-            <span style="font-size:0.8rem; color:var(--muted);">Status: ${escapeHtml(m.status)}</span>
-            <button type="button" data-share-id="${escapeAttr(m.id)}">Share on WhatsApp</button>
-          </div>
-        </div>
-      `).join("");
-
-      matchesListEl.querySelectorAll("[data-share-id]").forEach((btn) => {
-        btn.addEventListener("click", () => {
-          const match = state.matches.find((item) => item.id === btn.dataset.shareId);
-          if (match) openWhatsAppShare(buildMatchShareText(match));
-        });
-      });
-    }
-
-    function renderStandings() {
-      const rows = computeStandings(state.matches);
-      standingsBodyEl.innerHTML = rows.map((r, i) => `
-        <tr>
-          <td>${i + 1}</td>
-          <td><strong>${escapeHtml(r.team)}</strong></td>
-          <td>${r.p}</td>
-          <td>${r.w}</td>
-          <td>${r.d}</td>
-          <td>${r.l}</td>
-          <td>${r.gf}</td>
-          <td>${r.ga}</td>
-          <td>${r.gd >= 0 ? "+" + r.gd : r.gd}</td>
-          <td class="pts-cell">${r.pts}</td>
-        </tr>
-      `).join("");
-    }
-
-    function renderAdminControls() {
-      if (!isAdmin) {
-        adminMatchesListEl.innerHTML = "";
-        return;
-      }
-
-      adminMatchesListEl.innerHTML = state.matches.map((m) => `
-        <div class="admin-row" data-row-id="${escapeAttr(m.id)}">
-          <div>
-            <div style="font-size:0.78rem; color:var(--muted);">Match ${m.matchNo}</div>
-            <strong>${escapeHtml(m.home)} vs ${escapeHtml(m.away)}</strong>
-          </div>
-          <div>
-            <label style="font-size:0.75rem; color:var(--muted); display:block;">${escapeHtml(m.home)} Score</label>
-            <input type="number" min="0" class="inp-home" value="${Number(m.homeScore) || 0}" style="width:100%;" />
-          </div>
-          <div>
-            <label style="font-size:0.75rem; color:var(--muted); display:block;">${escapeHtml(m.away)} Score</label>
-            <input type="number" min="0" class="inp-away" value="${Number(m.awayScore) || 0}" style="width:100%;" />
-          </div>
-          <div>
-            <label style="font-size:0.75rem; color:var(--muted); display:block;">Status</label>
-            <select class="inp-status" style="width:100%;">
-              <option value="Upcoming" ${m.status === "Upcoming" ? "selected" : ""}>Upcoming</option>
-              <option value="Live" ${m.status === "Live" ? "selected" : ""}>Live</option>
-              <option value="FT" ${m.status === "FT" ? "selected" : ""}>FT</option>
-            </select>
-          </div>
-          <div>
-            <button type="button" class="btn-primary save-match-btn" style="width:100%;">Save</button>
-          </div>
-        </div>
-      `).join("");
-
-      adminMatchesListEl.querySelectorAll(".save-match-btn").forEach((btn) => {
-        btn.addEventListener("click", async () => {
-          const row = btn.closest("[data-row-id]");
-          const id = row.dataset.rowId;
-          const homeScore = Math.max(0, parseInt(row.querySelector(".inp-home").value, 10) || 0);
-          const awayScore = Math.max(0, parseInt(row.querySelector(".inp-away").value, 10) || 0);
-          const status = row.querySelector(".inp-status").value;
-
-          const updated = state.matches.map((item) =>
-            item.id === id ? { ...item, homeScore, awayScore, status } : item
-          );
-          await persistMatches(updated, `Match ${id} updated.`);
-        });
-      });
-    }
-
-    async function persistMatches(nextMatches, successMessage = "Saved.") {
-      state = { ...state, matches: nextMatches };
-      renderAll();
-
-      if (localOnlyMode) {
-        adminNoticeEl.textContent = `${successMessage} (Local preview mode — check Firebase config for cloud sync.)`;
-        return;
-      }
-
-      try {
-        await setDoc(tournamentDocRef, { matches: nextMatches, updatedAt: Date.now() }, { merge: true });
-        adminNoticeEl.textContent = `${successMessage} Synced to Firestore.`;
-      } catch (err) {
-        adminNoticeEl.textContent = `Could not save to Firestore: ${err.message}`;
-      }
-    }
-
-    function renderAll() {
-      renderMatches();
-      renderStandings();
-      renderAdminControls();
-    }
-
-    function escapeHtml(str) {
-      return String(str)
-        .replaceAll("&", "&amp;")
-        .replaceAll("<", "&lt;")
-        .replaceAll(">", "&gt;")
-        .replaceAll('"', "&quot;");
-    }
-
-    function escapeAttr(str) {
-      return escapeHtml(str).replaceAll("'", "&#39;");
-    }
-
-    document.querySelectorAll(".tab-btn[data-tab]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const target = btn.dataset.tab;
-        if (target === "admin" && !isAdmin) return;
-        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
-        document.querySelectorAll(".panel").forEach((p) => p.classList.remove("active"));
-        btn.classList.add("active");
-        document.getElementById(target).classList.add("active");
-      });
-    });
-
-    document.getElementById("shareAllBtn").addEventListener("click", () => {
-      openWhatsAppShare(buildStandingsShareText(computeStandings(state.matches)));
-    });
-
-    document.getElementById("shuffleBtn").addEventListener("click", async () => {
-      const shuffledTeams = [...TEAMS];
-      for (let i = shuffledTeams.length - 1; i > 0; i--) {
-        const j = Math.floor(Math.random() * (i + 1));
-        [shuffledTeams[i], shuffledTeams[j]] = [shuffledTeams[j], shuffledTeams[i]];
-      }
-      const next = createRoundRobinFixtures(shuffledTeams);
-      await persistMatches(next, "Fixtures shuffled.");
-    });
-
-    document.getElementById("resetScoresBtn").addEventListener("click", async () => {
-      const reset = state.matches.map((m) => ({
-        ...m,
-        homeScore: 0,
-        awayScore: 0,
-        status: "Upcoming"
-      }));
-      await persistMatches(reset, "All scores reset.");
-    });
-
-    adminBtn.addEventListener("click", () => {
-      loginError.textContent = "";
-      loginModal.classList.add("open");
-    });
-
-    document.getElementById("closeModalBtn").addEventListener("click", () => {
-      loginModal.classList.remove("open");
-    });
-
-    loginForm.addEventListener("submit", async (e) => {
-      e.preventDefault();
-      loginError.textContent = "";
-      const email = document.getElementById("adminEmail").value.trim();
-      const password = document.getElementById("adminPassword").value;
-
-      try {
-        const cred = await signInWithEmailAndPassword(auth, email, password);
-        if (cred.user.email?.toLowerCase() !== ADMIN_EMAIL.toLowerCase()) {
-          await signOut(auth);
-          loginError.textContent = `Only ${ADMIN_EMAIL} is authorized as admin.`;
-          return;
-        }
-        loginModal.classList.remove("open");
-        document.getElementById("adminPassword").value = "";
-      } catch (err) {
-        loginError.textContent = err.message || "Sign in failed.";
-      }
-    });
-
-    logoutBtn.addEventListener("click", async () => {
-      await signOut(auth);
-    });
-
-    onAuthStateChanged(auth, (user) => {
-      isAdmin = Boolean(user && user.email && user.email.toLowerCase() === ADMIN_EMAIL.toLowerCase());
-      adminBadge.style.display = isAdmin ? "inline-block" : "none";
-      logoutBtn.style.display = isAdmin ? "inline-block" : "none";
-      adminTabBtn.style.display = isAdmin ? "inline-block" : "none";
-      adminBtn.style.display = isAdmin ? "none" : "inline-block";
-
-      if (!isAdmin && document.getElementById("admin").classList.contains("active")) {
-        document.querySelector('.tab-btn[data-tab="fixtures"]').click();
-      }
-      renderAdminControls();
-    });
-
-    renderAll();
-
-    try {
-      onSnapshot(
-        tournamentDocRef,
-        (snap) => {
-          if (snap.exists() && Array.isArray(snap.data().matches) && snap.data().matches.length > 0) {
-            state = { ...state, matches: snap.data().matches };
-            renderAll();
-            syncStatusEl.textContent = "Live sync active · Firestore";
-          } else {
-            syncStatusEl.textContent = "Ready · Awaiting initial fixture data";
-          }
-        },
-        (err) => {
-          localOnlyMode = true;
-          syncStatusEl.textContent = `Local preview (${err.message})`;
-        }
-      );
-    } catch (err) {
-      localOnlyMode = true;
-      syncStatusEl.textContent = "Local preview mode";
-    }
-  </script>
+render();
+</script>
 </body>
-</html
+</html>
