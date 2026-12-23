@@ -103,7 +103,7 @@ input[type=number]{width:92px;text-align:center}
   </div>
   <nav id="nav"></nav>
 </header>
-<main id="view"></main>
+<main id="view"><div class="empty">Loading…</div></main>
 
 <div class="modal" id="loginModal">
   <div class="box">
@@ -134,6 +134,13 @@ input[type=number]{width:92px;text-align:center}
 
 <div class="toast" id="toast"></div>
 
+<script>
+window.addEventListener("error", function (e) {
+  var v = document.getElementById("view");
+  if (v) v.innerHTML = '<div class="empty">Script error: ' + String(e.message || e) + '</div>';
+});
+</script>
+
 <script type="module">
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
 import { getFirestore, doc, collection, onSnapshot, setDoc, addDoc, updateDoc, deleteDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
@@ -149,11 +156,7 @@ const firebaseConfig = {
   measurementId: "G-MNQBLX30N5"
 };
 
-const CLOUDINARY = {
-  cloudName: "rgsf8ygg",
-  uploadPreset: "Tournament_players"
-};
-
+const CLOUDINARY = { cloudName: "rgsf8ygg", uploadPreset: "Tournament_players" };
 const ADMIN_EMAIL = "epsi2261@gmail.com";
 const DEFAULT_PURSE = 10000;
 const POSITIONS = ["GK", "CB", "LB", "RB", "CDM", "CM", "CAM", "LW", "RW", "ST"];
@@ -173,6 +176,7 @@ const safeUrl = u => {
   } catch { return ""; }
 };
 const $ = id => document.getElementById(id);
+const opts = (arr, sel, ph) => (ph ? `<option value="">${esc(ph)}</option>` : "") + arr.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("");
 
 const DEFAULT_TEAMS = ["Soldiers", "Los Santos", "Zenix", "Kulappully Blasters"];
 let data = { teams: [], matches: [], adjustments: {}, players: [], events: [], auction: { purseDefault: DEFAULT_PURSE, purses: {}, activePlayerId: "", basePrice: 500, currentBid: 0, highestBidderId: "", status: "idle", unsoldIds: [], history: [] } };
@@ -187,10 +191,9 @@ function normaliseAuction(a, teams) {
   a = a || {};
   const purseDefault = Number(a.purseDefault) > 0 ? Number(a.purseDefault) : DEFAULT_PURSE;
   const purses = { ...(a.purses || {}) };
-  teams.forEach(t => { if (typeof purses[t.id] !== "number") purses[t.id] = purseDefault; });
+  (teams || []).forEach(t => { if (typeof purses[t.id] !== "number") purses[t.id] = purseDefault; });
   return {
-    purseDefault,
-    purses,
+    purseDefault, purses,
     activePlayerId: a.activePlayerId || "",
     basePrice: Number(a.basePrice) >= 0 ? Number(a.basePrice) : 500,
     currentBid: Number(a.currentBid) >= 0 ? Number(a.currentBid) : 0,
@@ -200,32 +203,18 @@ function normaliseAuction(a, teams) {
     history: Array.isArray(a.history) ? a.history : []
   };
 }
-
 function normalise(d) {
   d = d || {};
   const teams = (d.teams || []).map(t => typeof t === "string" ? { id: t, name: t } : { id: t.id ?? t.name, name: t.name ?? t.id });
   const matches = (d.matches || []).map(m => ({
-    id: m.id ?? uid(),
-    home: m.home,
-    away: m.away,
-    hs: m.hs ?? null,
-    as: m.as ?? null,
+    id: m.id ?? uid(), home: m.home, away: m.away,
+    hs: m.hs ?? null, as: m.as ?? null,
     status: ["upcoming", "live", "ft"].includes(m.status) ? m.status : "upcoming",
     round: m.round || "League"
   }));
-  return {
-    teams,
-    matches,
-    adjustments: d.adjustments || {},
-    players: d.players || [],
-    events: d.events || [],
-    auction: normaliseAuction(d.auction, teams)
-  };
+  return { teams, matches, adjustments: d.adjustments || {}, players: d.players || [], events: d.events || [], auction: normaliseAuction(d.auction, teams) };
 }
-const tName = id => {
-  const found = data.teams.find(t => t.id === id);
-  return found ? found.name : (id || "Auction Pool");
-};
+const tName = id => (data.teams.find(t => t.id === id) || {}).name || (id || "Auction Pool");
 const pById = id => data.players.find(p => p.id === id);
 
 async function save() {
@@ -234,506 +223,233 @@ async function save() {
 }
 
 onSnapshot(ref, snap => {
-  if (snap.exists()) data = normalise(snap.data());
-  else data = normalise({ teams: DEFAULT_TEAMS });
+  data = snap.exists() ? normalise(snap.data()) : normalise({ teams: DEFAULT_TEAMS });
   loaded = true;
   safeRender();
-}, err => { $("view").innerHTML = `<div class="empty">Could not load data: ${esc(err.code \vert{}\vert{} err.message)}</div>`; });  function bindRegistrationsListener() { onSnapshot(regCol, snap => { registrations = snap.docs.map(d => ({ id: d.id, ...d.data() })) .sort((a, b) => (b.createdAt?.seconds \vert{}\vert{} 0) - (a.createdAt?.seconds \vert{}\vert{} 0)); regLoaded = true; safeRender(); }, err => { regLoaded = true; if (isAdmin) toast("Registrations load failed: " + (err.code \vert{}\vert{} err.message)); }); }  onAuthStateChanged(auth, u => { if (u && (u.email \vert{}\vert{} "").toLowerCase() !== ADMIN_EMAIL) { signOut(auth); isAdmin = false; return; } isAdmin = !!u; $("authBtn").textContent = isAdmin ? "Logout" : "Admin Login"; $("whoami").textContent = isAdmin ? "Admin" : ""; if (!isAdmin && tab === "admin") tab = "auction"; safeRender(); });  function table() { const rows = {}; data.teams.forEach(t => rows[t.id] = { id: t.id, name: t.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, adj: Number(data.adjustments[t.id]) \vert{}\vert{} 0 }); data.matches.filter(m => m.status === "ft" && rows[m.home] && rows[m.away]).forEach(m => { const h = rows[m.home], a = rows[m.away], hs = Number(m.hs) \vert{}\vert{} 0, as = Number(m.as) \vert{}\vert{} 0; h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs; if (hs > as) { h.w++; a.l++; } else if (hs < as) { a.w++; h.l++; } else { h.d++; a.d++; } }); return Object.values(rows).map(r => ({ ...r, gd: r.gf - r.ga, pts: r.w * 3 + r.d + r.adj })) .sort((a, b) => b.pts - a.pts \vert{}\vert{} b.gd - a.gd \vert{}\vert{} b.gf - a.gf \vert{}\vert{} a.name.localeCompare(b.name)); }  function playerStats() { return data.players.map(p => ({ ...p, goals: data.events.filter(e => e.playerId === p.id && e.type === "goal").length, yellows: data.events.filter(e => e.playerId === p.id && e.type === "yellow").length })); }  function remainingPurse(teamId) { const base = Number(data.auction.purses?.[teamId] ?? data.auction.purseDefault ?? DEFAULT_PURSE); const spent = data.players .filter(p => p.teamId === teamId && typeof p.soldPrice === "number") .reduce((sum, p) => sum + Number(p.soldPrice \vert{}\vert{} 0), 0); return Math.max(0, base - spent); }  const scoreTxt = m => m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`; const badge = s => s === "live" ? '<span class="badge b-live">LIVE</span>' : s === "ft" ? '<span class="badge b-ft">FT</span>' : '<span class="badge b-up">UPCOMING</span>'; const regBadge = s => s === "approved" ? '<span class="badge b-ok">APPROVED</span>' : s === "rejected" ? '<span class="badge b-rej">REJECTED</span>' : '<span class="badge b-pend">PENDING</span>';  function matchCard(m, idx = 0) { const ev = data.events.filter(e => e.matchId === m.id).sort((a, b) => (a.minute \vert{}\vert{} 0) - (b.minute \vert{}\vert{} 0)); const side = tid => ev.filter(e => (pById(e.playerId) \vert{}\vert{} {}).teamId === tid).map(e => { const p = pById(e.playerId); if (!p) return ""; return e.type === "goal" ? `<div>⚽ ${esc(p.name)}${e.minute ? ` ${esc(e.minute)}'` : ""}</div>` : `<div>${esc(p.name)}<span class="y"></span>${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`;
+}, err => { $("view").innerHTML = `<div class="empty">Could not load data: ${esc(err.code || err.message)}</div>`; });
+
+function bindRegistrationsListener() {
+  onSnapshot(regCol, snap => {
+    registrations = snap.docs.map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+    regLoaded = true;
+    safeRender();
+  }, () => { regLoaded = true; });
+}
+
+onAuthStateChanged(auth, u => {
+  if (u && (u.email || "").toLowerCase() !== ADMIN_EMAIL) { signOut(auth); isAdmin = false; return; }
+  isAdmin = !!u;
+  $("authBtn").textContent = isAdmin ? "Logout" : "Admin Login";
+  $("whoami").textContent = isAdmin ? "Admin" : "";
+  if (!isAdmin && tab === "admin") tab = "auction";
+  safeRender();
+});
+
+function table() {
+  const rows = {};
+  data.teams.forEach(t => rows[t.id] = { id: t.id, name: t.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, adj: Number(data.adjustments[t.id]) || 0 });
+  data.matches.filter(m => m.status === "ft" && rows[m.home] && rows[m.away]).forEach(m => {
+    const h = rows[m.home], a = rows[m.away], hs = Number(m.hs) || 0, as = Number(m.as) || 0;
+    h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
+    if (hs > as) { h.w++; a.l++; } else if (hs < as) { a.w++; h.l++; } else { h.d++; a.d++; }
+  });
+  return Object.values(rows).map(r => ({ ...r, gd: r.gf - r.ga, pts: r.w * 3 + r.d + r.adj }))
+    .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.name.localeCompare(b.name));
+}
+function playerStats() {
+  return data.players.map(p => ({
+    ...p,
+    goals: data.events.filter(e => e.playerId === p.id && e.type === "goal").length,
+    yellows: data.events.filter(e => e.playerId === p.id && e.type === "yellow").length
+  }));
+}
+function remainingPurse(teamId) {
+  const base = Number(data.auction.purses?.[teamId] ?? data.auction.purseDefault ?? DEFAULT_PURSE);
+  const spent = data.players.filter(p => p.teamId === teamId && typeof p.soldPrice === "number").reduce((s, p) => s + Number(p.soldPrice || 0), 0);
+  return Math.max(0, base - spent);
+}
+
+const scoreTxt = m => m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`;
+const badge = s => s === "live" ? '<span class="badge b-live">LIVE</span>' : s === "ft" ? '<span class="badge b-ft">FT</span>' : '<span class="badge b-up">UPCOMING</span>';
+const regBadge = s => s === "approved" ? '<span class="badge b-ok">APPROVED</span>' : s === "rejected" ? '<span class="badge b-rej">REJECTED</span>' : '<span class="badge b-pend">PENDING</span>';
+
+function matchCard(m, idx = 0) {
+  const ev = data.events.filter(e => e.matchId === m.id).sort((a, b) => (a.minute || 0) - (b.minute || 0));
+  const side = tid => ev.filter(e => (pById(e.playerId) || {}).teamId === tid).map(e => {
+    const p = pById(e.playerId); if (!p) return "";
+    return e.type === "goal" ? `<div>⚽ ${esc(p.name)}${e.minute ? ` ${esc(e.minute)}'` : ""}</div>` : `<div>${esc(p.name)}<span class="y"></span>${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`;
   }).join("");
-  const hasEv = ev.length > 0;
-  const label = `Match ${idx + 1} ·${m.round || "League"}`;
-  return `<div class="card match">
-    <div class="row"><div class="t">${esc(tName(m.home))}</div><div class="score">${scoreTxt(m)}</div><div class="t r">${esc(tName(m.away))}</div></div>
-    ${hasEv ? `<div class="ev"><div>${side(m.home)}</div><div>${side(m.away)}</div></div>` : ""}
-    <div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(label)}</span></span>
-    <button class="btn wa sm" data-act="shareMatch" data-id="${esc(m.id)}">Share</button></div></div>`;
+  return `<div class="card match"><div class="row"><div class="t">${esc(tName(m.home))}</div><div class="score">${scoreTxt(m)}</div><div class="t r">${esc(tName(m.away))}</div></div>${ev.length ? `<div class="ev"><div>${side(m.home)}</div><div>${side(m.away)}</div></div>` : ""}<div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(`Match ${idx + 1} · ${m.round || "League"}`)}</span></span><button class="btn wa sm" data-act="shareMatch" data-id="${esc(m.id)}">Share</button></div></div>`;
 }
 const list = (arr, empty) => arr.length ? arr.map((m, i) => matchCard(m, i)).join("") : `<div class="empty">${empty}</div>`;
 
 function pointsTable() {
   const t = table();
-  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>
-  ${t.map((r, i) => `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="n"><b>${esc(r.name)}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gd > 0 ? "+" : ""}${r.gd}</td><td><b style="color:var(--neon)">${r.pts}</b>${r.adj ? `<small class="mut"> (${r.adj > 0 ? "+" : ""}${r.adj})</small>` : ""}</td></tr>`).join("") || '<tr><td colspan="8" class="empty">No teams yet</td></tr>'}
-  </tbody></table></div><div class="rowflex"><button class="btn wa" data-act="shareTable">Share Points Table</button><span class="mut" style="font-size:12px">Win 3 · Draw 1 · Top 2 reach the Final</span></div>`;
+  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${t.map((r, i) => `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="n"><b>${esc(r.name)}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gd > 0 ? "+" : ""}${r.gd}</td><td><b style="color:var(--neon)">${r.pts}</b></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No teams yet</td></tr>'}</tbody></table></div><div class="rowflex"><button class="btn wa" data-act="shareTable">Share Points Table</button></div>`;
 }
-
 function scorersView() {
   const s = playerStats().sort((a, b) => b.goals - a.goals || b.yellows - a.yellows || a.name.localeCompare(b.name));
   if (!s.length) return '<div class="empty">No approved players yet.</div>';
-  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Player</th><th class="n">Team</th><th>⚽</th><th>🟨</th></tr></thead><tbody>
-  ${s.map((p, i) => `<tr><td>${i + 1}</td><td class="n"><b>${esc(p.name)}</b></td><td class="n mut">${esc(tName(p.teamId))}</td><td><b style="color:var(--neon)">${p.goals}</b></td><td style="color:var(--yel)">${p.yellows}</td></tr>`).join("")}
-  </tbody></table></div>`;
+  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Player</th><th class="n">Team</th><th>⚽</th><th>🟨</th></tr></thead><tbody>${s.map((p, i) => `<tr><td>${i + 1}</td><td class="n"><b>${esc(p.name)}</b></td><td class="n mut">${esc(tName(p.teamId))}</td><td><b style="color:var(--neon)">${p.goals}</b></td><td style="color:var(--yel)">${p.yellows}</td></tr>`).join("")}</tbody></table></div>`;
 }
-
 function teamsView() {
   if (!data.teams.length) return '<div class="empty">No teams yet.</div>';
   const stats = playerStats();
   return data.teams.map(t => {
-    const ps = stats.filter(p => p.teamId === t.id).sort((a, b) => b.goals - a.goals || b.yellows - a.yellows || a.name.localeCompare(b.name));
-    const rem = remainingPurse(t.id);
-    return `<div class="card"><div class="rowflex"><b style="font-size:16px">${esc(t.name)}</b><span class="chip g">Purse: ₹${rem}</span><span class="sp"></span><span class="mut">${ps.length} player${ps.length === 1 ? "" : "s"}</span></div>
-    ${ps.length ? ps.map(p => {
-      const photo = safeUrl(p.photoUrl);
-      return `<div class="pl"><span class="rowflex">${photo ? `<img class="avatar-sm" src="${esc(photo)}" alt="${esc(p.name)}">` : ""}<span><b>${esc(p.name)}</b>${p.position ? `<span class="chip b">${esc(p.position)}</span>` : ""}${typeof p.soldPrice === "number" ? `<span class="chip y">₹${p.soldPrice}</span>` : ""}</span></span><span>${p.goals ? `<span class="chip g">⚽ ${p.goals}</span>` : ""}${p.yellows ? `<span class="chip y">🟨 ${p.yellows}</span>` : ""}</span></div>`;
-    }).join("") : '<div class="mut" style="padding:8px 0">No players added yet.</div>'}</div>`;
+    const ps = stats.filter(p => p.teamId === t.id);
+    return `<div class="card"><div class="rowflex"><b style="font-size:16px">${esc(t.name)}</b><span class="chip g">Purse: ₹${remainingPurse(t.id)}</span><span class="sp"></span><span class="mut">${ps.length} players</span></div>${ps.length ? ps.map(p => `<div class="pl"><span><b>${esc(p.name)}</b>${p.position ? `<span class="chip b">${esc(p.position)}</span>` : ""}${typeof p.soldPrice === "number" ? `<span class="chip y">₹${p.soldPrice}</span>` : ""}</span><span>${p.goals ? `<span class="chip g">⚽ ${p.goals}</span>` : ""}</span></div>`).join("") : '<div class="mut" style="padding:8px 0">No players yet.</div>'}</div>`;
   }).join("");
 }
-
 function playerCardHtml(p) {
   const photo = safeUrl(p.photoUrl);
   const initials = (p.name || "P").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
-  return `<div class="pcard">
-    <div class="pcard-top">
-      <span class="pcard-pos">${esc(p.position || "PLY")}</span>
-      <span class="pcard-num">${p.jersey ? "#" + esc(p.jersey) : "CARD"}</span>
-    </div>
-    ${photo ? `<img class="pcard-img" src="${esc(photo)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="pcard-ph">${esc(initials)}</div>`}
-    <div class="pcard-body">
-      <div class="pcard-name">${esc(p.name)}</div>
-      <div class="pcard-meta">
-        <span>${esc(tName(p.teamId))}</span>
-        ${p.foot ? `<span>· ${esc(p.foot)}</span>` : ""}
-        ${p.age ? `<span>· ${esc(p.age)}y</span>` : ""}
-      </div>
-      ${p.bio ? `<div class="mut" style="font-size:12px;line-height:1.35">${esc(p.bio)}</div>` : ""}
-      <div class="pcard-stats">
-        <div><b>${p.goals ?? 0}</b><small>GOALS</small></div>
-        <div><b>${p.yellows ?? 0}</b><small>CARDS</small></div>
-        <div><b>${typeof p.soldPrice === "number" ? "₹" + p.soldPrice : (p.auctionReady ? "POOL" : "ROSTER")}</b><small>${typeof p.soldPrice === "number" ? "SOLD" : "STATUS"}</small></div>
-      </div>
-      <div class="rowflex" style="margin-top:4px">
-        <button class="btn wa sm" style="flex:1" data-act="sharePlayer" data-id="${esc(p.id)}">Share Card</button>
-      </div>
-    </div>
-  </div>`;
+  return `<div class="pcard"><div class="pcard-top"><span class="pcard-pos">${esc(p.position || "PLY")}</span><span class="pcard-num">${p.jersey ? "#" + esc(p.jersey) : "CARD"}</span></div>${photo ? `<img class="pcard-img" src="${esc(photo)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="pcard-ph">${esc(initials)}</div>`}<div class="pcard-body"><div class="pcard-name">${esc(p.name)}</div><div class="pcard-meta"><span>${esc(tName(p.teamId))}</span>${p.foot ? `<span>· ${esc(p.foot)}</span>` : ""}</div><div class="pcard-stats"><div><b>${p.goals ?? 0}</b><small>GOALS</small></div><div><b>${p.yellows ?? 0}</b><small>CARDS</small></div><div><b>${typeof p.soldPrice === "number" ? "₹" + p.soldPrice : (p.auctionReady ? "POOL" : "ROSTER")}</b><small>STATUS</small></div></div><button class="btn wa sm" data-act="sharePlayer" data-id="${esc(p.id)}">Share Card</button></div></div>`;
 }
-
 function playersView() {
   const stats = playerStats();
-  const filtered = stats.filter(p => {
-    const q = playerFilter.q.trim().toLowerCase();
-    const okQ = !q || p.name.toLowerCase().includes(q) || tName(p.teamId).toLowerCase().includes(q) || (p.position || "").toLowerCase().includes(q);
-    const okP = !playerFilter.pos || p.position === playerFilter.pos;
-    return okQ && okP;
-  });
-  const pendingCount = registrations.filter(r => r.status === "pending").length;
-  return `
-    <div class="rowflex" style="margin-bottom:10px">
-      <h2>Approved Player Cards</h2>
-      <span class="sp"></span>
-      <button class="btn sm" data-act="tab" data-id="register">+ Register Player</button>
-    </div>
-    ${isAdmin && pendingCount ? `<div class="card" style="border-color:var(--yel)"><div class="rowflex"><span>⏳ <b>${pendingCount}</b> pending player registration${pendingCount === 1 ? "" : "s"}</span><span class="sp"></span><button class="btn alt sm" data-act="goAdminRegs">Review Now</button></div></div>` : ""}
-    <div class="card">
-      <div class="form">
-        <div><label>Search Name / Team</label><input id="pfQ" value="${esc(playerFilter.q)}" placeholder="e.g. Arun, ST, Soldiers"></div>
-        <div><label>Position</label><select id="pfPos">${opts([["", "All Positions"], ...POSITIONS.map(x => [x, x])], playerFilter.pos)}</select></div>
-      </div>
-    </div>
-    ${filtered.length ? `<div class="cards-grid">${filtered.map(playerCardHtml).join("")}</div>` : '<div class="empty">No approved player cards match your filter.</div>'}`;
+  const filtered = stats.filter(p => (!playerFilter.q || p.name.toLowerCase().includes(playerFilter.q.toLowerCase())) && (!playerFilter.pos || p.position === playerFilter.pos));
+  return `<div class="rowflex"><h2>Approved Player Cards</h2><span class="sp"></span><button class="btn sm" data-act="tab" data-id="register">+ Register</button></div><div class="card"><div class="form"><div><label>Search</label><input id="pfQ" value="${esc(playerFilter.q)}"></div><div><label>Position</label><select id="pfPos">${opts([["", "All"], ...POSITIONS.map(x => [x, x])], playerFilter.pos)}</select></div></div></div>${filtered.length ? `<div class="cards-grid">${filtered.map(playerCardHtml).join("")}</div>` : '<div class="empty">No player cards yet.</div>'}`;
 }
-
-function auctionPoolPlayers() {
-  return data.players.filter(p => p.auctionReady && !p.teamId);
-}
-
 function auctionView() {
   const a = data.auction || normaliseAuction({}, data.teams);
-  const pool = auctionPoolPlayers();
+  const pool = data.players.filter(p => p.auctionReady && !p.teamId);
   const unsoldPlayers = a.unsoldIds.map(id => pById(id)).filter(Boolean).filter(p => !p.teamId);
   const active = pById(a.activePlayerId);
   const teamOpts = data.teams.map(t => [t.id, `${t.name} (₹${remainingPurse(t.id)})`]);
   const bidderId = adminSel.auctionBidder || a.highestBidderId || (data.teams[0]?.id || "");
-  const statusBadge = a.status === "live" ? '<span class="badge b-live">LIVE BIDDING</span>'
-    : a.status === "sold" ? '<span class="badge b-ok">SOLD</span>'
-    : a.status === "unsold" ? '<span class="badge b-rej">UNSOLD</span>'
-    : '<span class="badge b-up">STANDBY</span>';
-
-  return `
-    <div class="rowflex">
-      <h2>Player Auction</h2>
-      <span class="sp"></span>
-      ${statusBadge}
-    </div>
-
-    <div class="card">
-      <div class="grid">
-        <div class="stat"><b>${pool.length}</b><small>In Pool</small></div>
-        <div class="stat"><b>${unsoldPlayers.length}</b><small>Unsold</small></div>
-        <div class="stat"><b>${a.history.filter(h => h.status === "sold").length}</b><small>Sold</small></div>
-        <div class="stat"><b>₹${a.basePrice}</b><small>Base Price</small></div>
-      </div>
-    </div>
-
-    <div class="card">
-      <div class="auction-stage">
-        <div>${active ? playerCardHtml(active) : '<div class="empty">No active player selected.</div>'}</div>
-        <div class="bid-box">
-          <div class="mut" style="font-size:12px">CURRENT HIGHEST BID</div>
-          <div class="bid-amt">₹${a.currentBid || 0}</div>
-          <div style="margin-top:6px;font-size:14px">Leader: <b>${esc(a.highestBidderId ? tName(a.highestBidderId) : "No bids yet")}</b></div>
-
-          ${isAdmin ? `
-            <hr style="border:0;border-top:1px solid var(--line);margin:12px 0">
-            <div class="form">
-              <div class="field"><label>Pick Player From Pool</label>
-                <select id="aucPlayer">${opts(pool.map(p => [p.id, `${p.name} (${p.position || "PLY"})`]), a.activePlayerId, "Select pool player")}</select>
-              </div>
-              <div class="field"><label>Base Price (₹)</label>
-                <input id="aucBase" type="number" min="0" value="${a.basePrice}">
-              </div>
-              <button class="btn" data-act="startLot">Start Lot</button>
-            </div>
-
-            <div class="form" style="margin-top:10px">
-              <div class="field"><label>Bidding Team</label>
-                <select id="aucTeam">${opts(teamOpts, bidderId, "Select team")}</select>
-              </div>
-              <div class="field"><label>Custom Bid (₹)</label>
-                <input id="aucBid" type="number" min="0" value="${Math.max(a.basePrice, (a.currentBid || 0) + 100)}">
-              </div>
-              <button class="btn yel" data-act="placeBid">Place Bid</button>
-            </div>
-
-            <div class="rowflex" style="margin-top:10px">
-              <button class="btn alt sm" data-act="quickBid" data-inc="50">+₹50</button>
-              <button class="btn alt sm" data-act="quickBid" data-inc="100">+₹100</button>
-              <button class="btn alt sm" data-act="quickBid" data-inc="250">+₹250</button>
-              <span class="sp"></span>
-              <button class="btn sm" data-act="markSold">Mark SOLD</button>
-              <button class="btn dng sm" data-act="markUnsold">Mark UNSOLD</button>
-            </div>
-
-            <div class="rowflex" style="margin-top:10px">
-              ${unsoldPlayers.length ? `<button class="btn alt sm" data-act="requeueUnsold">Re-Queue Unsold (${unsoldPlayers.length})</button>` : ""}
-              ${a.history.length ? `<button class="btn alt sm" data-act="undoAuction">Undo Last Result</button>` : ""}
-            </div>
-          ` : `<div class="mut" style="margin-top:12px;font-size:13px">Admin controls live bids, sold/unsold status, and team purses.</div>`}
-
-          <div class="rowflex" style="margin-top:12px">
-            <button class="btn wa sm" data-act="shareAuction">Share Auction Update</button>
-            ${active && a.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(active.id)}">Sold Poster</button>` : ""}
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <h2>Team Purses</h2>
-    <div class="card scroll"><table><thead><tr><th class="n">Team</th><th>Base Purse</th><th>Remaining</th>${isAdmin ? "<th>Edit</th>" : ""}</tr></thead><tbody>
-      ${data.teams.map(t => {
-        const base = Number(a.purses?.[t.id] ?? a.purseDefault ?? DEFAULT_PURSE);
-        const rem = remainingPurse(t.id);
-        return `<tr>
-          <td class="n"><b>${esc(t.name)}</b></td>
-          <td>₹${base}</td>
-          <td><b style="color:var(--neon)">₹${rem}</b></td>
-          ${isAdmin ? `<td><span class="rowflex" style="justify-content:center"><input type="number" min="0" id="purse-${esc(t.id)}" value="${base}"><button class="btn alt sm" data-act="saveTeamPurse" data-id="${esc(t.id)}">Save</button></span></td>` : ""}
-        </tr>`;
-      }).join("") || '<tr><td colspan="4" class="empty">No teams yet</td></tr>'}
-    </tbody></table></div>
-
-    <h2>Auction History</h2>
-    <div class="card">
-      ${a.history.length ? [...a.history].reverse().slice(0, 25).map(h => `
-        <div class="pl">
-          <span><b>${esc(h.playerName || "Player")}</b> ${h.status === "sold" ? `<span class="chip g">SOLD · ₹${h.amount}</span><span class="mut"> → ${esc(h.teamName || "")}</span>` : `<span class="chip y">UNSOLD</span>`}</span>
-          <span class="rowflex">
-            ${h.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(h.playerId)}">Poster</button>` : ""}
-            <span class="mut" style="font-size:12px">${esc(h.time || "")}</span>
-          </span>
-        </div>
-      `).join("") : '<div class="empty">No auction records yet.</div>'}
-    </div>`;
+  return `<div class="rowflex"><h2>Player Auction</h2><span class="sp"></span><span class="badge b-up">${esc((a.status || "idle").toUpperCase())}</span></div>
+  <div class="card"><div class="grid"><div class="stat"><b>${pool.length}</b><small>In Pool</small></div><div class="stat"><b>${unsoldPlayers.length}</b><small>Unsold</small></div><div class="stat"><b>${a.history.filter(h => h.status === "sold").length}</b><small>Sold</small></div><div class="stat"><b>₹${a.basePrice}</b><small>Base</small></div></div></div>
+  <div class="card"><div class="auction-stage"><div>${active ? playerCardHtml(active) : '<div class="empty">No active player.</div>'}</div><div class="bid-box"><div class="mut" style="font-size:12px">CURRENT BID</div><div class="bid-amt">₹${a.currentBid || 0}</div><div style="margin-top:6px">Leader: <b>${esc(a.highestBidderId ? tName(a.highestBidderId) : "None")}</b></div>${isAdmin ? `<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="form"><div><label>Pool Player</label><select id="aucPlayer">${opts(pool.map(p => [p.id, `${p.name} (${p.position || "PLY"})`]), a.activePlayerId, "Select")}</select></div><div><label>Base ₹</label><input id="aucBase" type="number" min="0" value="${a.basePrice}"></div><button class="btn" data-act="startLot">Start Lot</button></div><div class="form" style="margin-top:10px"><div><label>Team</label><select id="aucTeam">${opts(teamOpts, bidderId, "Select")}</select></div><div><label>Bid ₹</label><input id="aucBid" type="number" min="0" value="${Math.max(a.basePrice, (a.currentBid || 0) + 100)}"></div><button class="btn yel" data-act="placeBid">Place Bid</button></div><div class="rowflex" style="margin-top:10px"><button class="btn alt sm" data-act="quickBid" data-inc="50">+₹50</button><button class="btn alt sm" data-act="quickBid" data-inc="100">+₹100</button><button class="btn alt sm" data-act="quickBid" data-inc="250">+₹250</button><button class="btn sm" data-act="markSold">SOLD</button><button class="btn dng sm" data-act="markUnsold">UNSOLD</button></div><div class="rowflex" style="margin-top:8px">${unsoldPlayers.length ? `<button class="btn alt sm" data-act="requeueUnsold">Re-Queue (${unsoldPlayers.length})</button>` : ""}${a.history.length ? `<button class="btn alt sm" data-act="undoAuction">Undo Last</button>` : ""}</div>` : ""}<div class="rowflex" style="margin-top:12px"><button class="btn wa sm" data-act="shareAuction">Share</button>${active && a.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(active.id)}">Sold Poster</button>` : ""}</div></div></div></div>
+  <h2>Team Purses</h2><div class="card scroll"><table><thead><tr><th class="n">Team</th><th>Base</th><th>Remaining</th>${isAdmin ? "<th>Edit</th>" : ""}</tr></thead><tbody>${data.teams.map(t => `<tr><td class="n"><b>${esc(t.name)}</b></td><td>₹${Number(a.purses?.[t.id] ?? a.purseDefault ?? DEFAULT_PURSE)}</td><td><b style="color:var(--neon)">₹${remainingPurse(t.id)}</b></td>${isAdmin ? `<td><span class="rowflex" style="justify-content:center"><input type="number" min="0" id="purse-${esc(t.id)}" value="${Number(a.purses?.[t.id] ?? a.purseDefault ?? DEFAULT_PURSE)}"><button class="btn alt sm" data-act="saveTeamPurse" data-id="${esc(t.id)}">Save</button></span></td>` : ""}</tr>`).join("")}</tbody></table></div>
+  <h2>Auction History</h2><div class="card">${a.history.length ? [...a.history].reverse().slice(0, 20).map(h => `<div class="pl"><span><b>${esc(h.playerName)}</b> ${h.status === "sold" ? `<span class="chip g">SOLD ₹${h.amount}</span> → ${esc(h.teamName)}` : `<span class="chip y">UNSOLD</span>`}</span>${h.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(h.playerId)}">Poster</button>` : ""}</div>`).join("") : '<div class="empty">No auction history yet.</div>'}</div>`;
 }
-
-const opts = (arr, sel, ph) => (ph ? `<option value="">${esc(ph)}</option>` : "") + arr.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("");
-
 function registerView() {
-  const teamOpts = data.teams.map(t => [t.id, t.name]);
   const photo = safeUrl(regDraft.photoUrl);
-  return `
-    <h2>Player Registration</h2>
-    <div class="card">
-      <p class="mut" style="margin-top:0;font-size:13px">Submit your details and photo. After admin approval, your automatic Player Card appears in the public roster and auction pool.</p>
-      <div class="form">
-        <div class="field"><label>Full Name *</label><input id="rName" placeholder="Player name"></div>
-        <div class="field"><label>Position *</label><select id="rPos">${opts(POSITIONS.map(p => [p, p]), "ST")}</select></div>
-        <div class="field"><label>Jersey #</label><input id="rJersey" type="number" min="1" max="99" placeholder="10"></div>
-        <div class="field"><label>Age</label><input id="rAge" type="number" min="10" max="65" placeholder="22"></div>
-        <div class="field"><label>Preferred Foot</label><select id="rFoot">${opts([["Right", "Right"], ["Left", "Left"], ["Both", "Both"]], "Right")}</select></div>
-        <div class="field"><label>Preferred Team (Optional)</label><select id="rTeam">${opts(teamOpts, "", "Open / Auction Pool")}</select></div>
-        <div class="field"><label>Phone / WhatsApp</label><input id="rPhone" type="tel" placeholder="+91..."></div>
-      </div>
-      <div class="field" style="margin-top:10px"><label>Short Bio / Playing Style</label><textarea id="rBio" placeholder="Pace, finishing, passing, etc."></textarea></div>
-
-      <div style="margin-top:12px">
-        <div class="field"><label>Player Photo (Cloudinary Upload — JPG/PNG/WEBP, max 5MB)</label>
-          <input id="rPhotoFile" type="file" accept="image/jpeg,image/png,image/webp" ${regDraft.uploading ? "disabled" : ""}>
-        </div>
-        <div class="preview-box" style="margin-top:8px">
-          ${photo ? `<img src="${esc(photo)}" alt="Preview">` : `<div class="pcard-ph" style="width:76px;height:76px;aspect-ratio:auto;border-radius:12px;font-size:22px">IMG</div>`}
-          <div style="flex:1">
-            <div style="font-size:13px;font-weight:700">${regDraft.uploading ? "Uploading to Cloudinary..." : photo ? "Photo ready" : "No photo uploaded yet"}</div>
-            <div class="mut" style="font-size:12px">${photo ? "Uploaded via unsigned preset Tournament_players" : "Pick a file above to upload automatically."}</div>
-          </div>
-          ${photo ? `<button class="btn alt sm" data-act="clearPhoto">Remove</button>` : ""}
-        </div>
-      </div>
-
-      <div class="err" id="rErr">${esc(regDraft.error)}</div>${regDraft.submitted ? `<div class="card" style="border-color:var(--neon);margin-top:8px">Registration submitted! Waiting for admin approval before going public.</div>` : ""}
-      <div class="rowflex" style="margin-top:10px">
-        <button class="btn" data-act="submitReg" ${regDraft.uploading || regDraft.submitting ? "disabled" : ""}>${regDraft.submitting ? "Submitting..." : "Submit Registration"}</button>
-        <button class="btn alt" data-act="tab" data-id="players">View Approved Cards</button>
-      </div>
-    </div>`;
+  return `<h2>Player Registration</h2><div class="card"><div class="form"><div class="field"><label>Full Name *</label><input id="rName"></div><div class="field"><label>Position *</label><select id="rPos">${opts(POSITIONS.map(p => [p, p]), "ST")}</select></div><div class="field"><label>Jersey #</label><input id="rJersey" type="number" min="1" max="99"></div><div class="field"><label>Age</label><input id="rAge" type="number" min="10" max="65"></div><div class="field"><label>Foot</label><select id="rFoot">${opts([["Right", "Right"], ["Left", "Left"], ["Both", "Both"]], "Right")}</select></div><div class="field"><label>Preferred Team</label><select id="rTeam">${opts(data.teams.map(t => [t.id, t.name]), "", "Auction Pool")}</select></div><div class="field"><label>Phone</label><input id="rPhone" type="tel"></div></div><div class="field" style="margin-top:10px"><label>Bio</label><textarea id="rBio"></textarea></div><div style="margin-top:10px"><label>Photo (Cloudinary)</label><input id="rPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="preview-box" style="margin-top:8px">${photo ? `<img src="${esc(photo)}" alt="Preview">` : ""}<span class="mut">${regDraft.uploading ? "Uploading..." : photo ? "Photo ready" : "No photo"}</span>${photo ? `<button class="btn alt sm" data-act="clearPhoto">Remove</button>` : ""}</div></div><div class="err">${esc(regDraft.error)}</div>${regDraft.submitted ? '<div class="card" style="border-color:var(--neon)">Submitted for admin approval!</div>' : ""}<button class="btn" data-act="submitReg" ${regDraft.uploading || regDraft.submitting ? "disabled" : ""}>Submit Registration</button></div>`;
 }
-
-function adminRegistrationsSection() {
+function adminView() {
   const filter = adminSel.regFilter || "pending";
   const listRegs = registrations.filter(r => filter === "all" ? true : (r.status || "pending") === filter);
   const teamOpts = data.teams.map(t => [t.id, t.name]);
-  return `
-    <h2>Player Registrations &amp; Approvals</h2>
-    <div class="card">
-      <div class="rowflex" style="margin-bottom:10px">
-        ${[["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]].map(([k, l]) =>
-          `<button class="btn sm ${filter === k ? "" : "alt"}" data-act="regFilter" data-id="${k}">${l} (${k === "all" ? registrations.length : registrations.filter(x => (x.status || "pending") === k).length})</button>`
-        ).join("")}
-      </div>
-      ${!regLoaded ? '<div class="empty">Loading registrations…</div>' : listRegs.length ? listRegs.map(r => {
-        const photo = safeUrl(r.photoUrl);
-        return `<div class="pl" style="align-items:flex-start;flex-wrap:wrap">
-          <div class="rowflex" style="flex:1;min-width:220px">
-            ${photo ? `<img class="avatar-sm" src="${esc(photo)}" alt="${esc(r.name)}">` : `<div class="avatar-sm" style="display:flex;align-items:center;justify-content:center;font-weight:800">?</div>`}
-            <div>
-              <div><b>${esc(r.name)}</b> <span class="chip b">${esc(r.position || "PLY")}</span> ${regBadge(r.status || "pending")}</div>
-              <div class="mut" style="font-size:12px">${r.jersey ? "#" + esc(r.jersey) + " · " : ""}${r.foot ? esc(r.foot) + " · " : ""}${r.age ? esc(r.age) + "y · " : ""}Pref: ${esc(tName(r.preferredTeamId))}${r.phone ? " · " + esc(r.phone) : ""}</div>
-              ${r.bio ? `<div class="mut" style="font-size:12px">${esc(r.bio)}</div>` : ""}
-            </div>
-          </div>
-          <div class="rowflex">
-            <select id="apTeam-${esc(r.id)}" style="width:auto;padding:6px 8px;font-size:12px">${opts(teamOpts, r.preferredTeamId || "", "Auction Pool")}</select>
-            ${(r.status || "pending") !== "approved" ? `<button class="btn sm" data-act="approveReg" data-id="${esc(r.id)}">Approve</button>` : ""}
-            ${(r.status || "pending") !== "rejected" ? `<button class="btn alt sm" data-act="rejectReg" data-id="${esc(r.id)}">Reject</button>` : ""}
-            <button class="btn dng sm" data-act="delReg" data-id="${esc(r.id)}">Delete</button>
-          </div>
-        </div>`;
-      }).join("") : '<div class="empty">No registrations in this status.</div>'}
-    </div>`;
+  return `<h2>Registrations</h2><div class="card"><div class="rowflex" style="margin-bottom:10px">${[["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]].map(([k, l]) => `<button class="btn sm ${filter === k ? "" : "alt"}" data-act="regFilter" data-id="${k}">${l}</button>`).join("")}</div>${listRegs.length ? listRegs.map(r => `<div class="pl"><div><b>${esc(r.name)}</b> <span class="chip b">${esc(r.position || "PLY")}</span> ${regBadge(r.status || "pending")}</div><div class="rowflex"><select id="apTeam-${esc(r.id)}" style="width:auto">${opts(teamOpts, r.preferredTeamId || "", "Pool")}</select><button class="btn sm" data-act="approveReg" data-id="${esc(r.id)}">Approve</button><button class="btn alt sm" data-act="rejectReg" data-id="${esc(r.id)}">Reject</button><button class="btn dng sm" data-act="delReg" data-id="${esc(r.id)}">Del</button></div></div>`).join("") : '<div class="empty">No registrations.</div>'}</div><h2>Default Purse</h2><div class="card"><div class="rowflex"><input id="purseDef" type="number" value="${data.auction.purseDefault || DEFAULT_PURSE}"><button class="btn" data-act="savePurseDefault">Apply All</button></div></div>`;
 }
-
-function adminView() {
-  const teamOpts = data.teams.map(t => [t.id, t.name]);
-  const matchOpts = data.matches.map(m => [m.id, `${tName(m.home)} v ${tName(m.away)} (${m.status.toUpperCase()})`]);
-  const selMatch = data.matches.find(m => m.id === adminSel.matchId);
-  const evPlayers = selMatch ? data.players.filter(p => p.teamId === selMatch.home || p.teamId === selMatch.away) : [];
-  const stats = playerStats();
-  return `
-  ${adminRegistrationsSection()}
-
-  <h2>Auction Purse Settings</h2><div class="card">
-    <div class="form">
-      <div class="field"><label>Default Team Purse (₹)</label><input id="purseDef" type="number" min="0" value="${data.auction.purseDefault || DEFAULT_PURSE}"></div>
-      <button class="btn" data-act="savePurseDefault">Apply To All Teams</button>
-    </div>
-  </div>
-
-  <h2>Teams</h2><div class="card">
-    <div class="rowflex"><input id="newTeam" placeholder="New team name" style="flex:1"><button class="btn" data-act="addTeam">Add Team</button></div>
-    ${data.teams.map(t => `<div class="pl"><span>${esc(t.name)} <span class="chip g">Rem: ₹${remainingPurse(t.id)}</span></span><span class="rowflex">
-      <input type="number" id="adj-${esc(t.id)}" value="${Number(data.adjustments[t.id]) || 0}" title="Bonus / penalty points">
-      <button class="btn alt sm" data-act="saveAdj" data-id="${esc(t.id)}">Set ±Pts</button>
-      <button class="btn dng sm" data-act="delTeam" data-id="${esc(t.id)}">Remove</button></span></div>`).join("")}
-  </div>
-
-  <h2>Fixtures</h2><div class="card">
-    <div class="form">
-      <div><label>Home</label><select id="fxH">${opts(teamOpts, "", "Select")}</select></div>
-      <div><label>Away</label><select id="fxA">${opts(teamOpts, "", "Select")}</select></div>
-      <div><label>Round</label><input id="fxR" placeholder="League / Final"></div>
-      <button class="btn" data-act="addFixture">Add Fixture</button></div>
-    <div class="rowflex" style="margin-top:10px">
-      <button class="btn alt" data-act="genRR">Generate Round-Robin</button>
-      <button class="btn alt" data-act="shuffle">Shuffle Fixtures</button>
-      <button class="btn dng" data-act="resetScores">Reset Scores</button></div>
-  </div>
-
-  <h2>Edit Matches</h2>
-  ${data.matches.map(m => `<div class="card"><div class="rowflex"><b class="sp">${esc(tName(m.home))} v ${esc(tName(m.away))}</b>
-    <input type="number" min="0" id="hs-${esc(m.id)}" value="${m.hs ?? ""}" placeholder="0"> <span>-</span>
-    <input type="number" min="0" id="as-${esc(m.id)}" value="${m.as ?? ""}" placeholder="0">
-    <select id="st-${esc(m.id)}" style="width:auto">${opts([["upcoming", "Upcoming"], ["live", "Live"], ["ft", "FT"]], m.status)}</select>
-    <button class="btn sm" data-act="saveMatch" data-id="${esc(m.id)}">Save</button>
-    <button class="btn dng sm" data-act="delMatch" data-id="${esc(m.id)}">✕</button></div></div>`).join("") || '<div class="empty">No fixtures yet.</div>'}
-
-  <h2>Squads</h2><div class="card">
-    <div class="form">
-      <div><label>Team</label><select id="plT">${opts(teamOpts, adminSel.teamId, "Select team")}</select></div>
-      <div><label>Player name</label><input id="plN" placeholder="Player name"></div>
-      <button class="btn" data-act="addPlayer">Add Player</button></div>
-    ${data.teams.map(t => { const ps = stats.filter(p => p.teamId === t.id); return ps.length ? `<div style="margin-top:12px"><b>${esc(t.name)}</b>${ps.map(p => `<div class="pl"><span>${esc(p.name)}${p.position ? `<span class="chip b">${esc(p.position)}</span>` : ""}<span class="chip g">⚽ ${p.goals}</span><span class="chip y">🟨 ${p.yellows}</span></span><button class="btn dng sm" data-act="delPlayer" data-id="${esc(p.id)}">Remove</button></div>`).join("")}</div>` : ""; }).join("")}
-  </div>
-
-  <h2>Goals &amp; Cards</h2><div class="card">
-    <div class="form">
-      <div><label>Match</label><select id="evM" data-act-change="evMatch">${opts(matchOpts, adminSel.matchId, "Select match")}</select></div>
-      <div><label>Player</label><select id="evP">${opts(evPlayers.map(p => [p.id, `${p.name} (${tName(p.teamId)})`]), "", selMatch ? "Select player" : "Pick match first")}</select></div>
-      <div><label>Event</label><select id="evT">${opts([["goal", "⚽ Goal"], ["yellow", "🟨 Yellow card"]], "goal")}</select></div>
-      <div><label>Minute</label><input id="evMin" type="number" min="0" max="130" placeholder="optional"></div>
-      <button class="btn" data-act="addEvent">Record</button></div>
-    <p class="mut" style="font-size:12px;margin:8px 0 0">Goal events are tracked separately — they do not change the match score above.</p>
-    ${data.events.length ? `<div style="margin-top:10px">${[...data.events].reverse().map(e => { const p = pById(e.playerId), m = data.matches.find(x => x.id === e.matchId); return `<div class="pl"><span>${e.type === "goal" ? "⚽" : "🟨"} ${esc(p ? p.name : "Removed player")} <span class="mut">· ${m ? esc(tName(m.home)) + " v " + esc(tName(m.away)) : "Removed match"}${e.minute ? " · " + esc(e.minute) + "'" : ""}</span></span><button class="btn dng sm" data-act="delEvent" data-id="${esc(e.id)}">Undo</button></div>`; }).join("")}</div>` : ""}
-  </div>`;
-}
-
 function homeView() {
-  const live = data.matches.filter(m => m.status === "live"), up = data.matches.filter(m => m.status === "upcoming").slice(0, 3), fin = data.matches.filter(m => m.status === "ft").slice(-3).reverse();
-  const goals = data.events.filter(e => e.type === "goal").length;
-  return `<div class="grid">
-    <div class="stat"><b>${data.teams.length}</b><small>Teams</small></div>
-    <div class="stat"><b>${data.players.length}</b><small>Players</small></div>
-    <div class="stat"><b>${data.matches.filter(m => m.status === "ft").length}</b><small>Played</small></div>
-    <div class="stat"><b>${goals}</b><small>Goals Scored</small></div></div>
-  <h2><span class="live-dot"></span>Live Now</h2>${list(live, "No live matches right now.")}
-  <h2>Upcoming</h2>${list(up, "No upcoming matches.")}
-  <h2>Recent Results</h2>${list(fin, "No results yet.")}
-  <div class="rowflex" style="margin-top:12px">
-    <button class="btn wa" data-act="shareSite">Share on WhatsApp</button>
-    <button class="btn alt" data-act="tab" data-id="auction">Live Auction</button>
-    <button class="btn alt" data-act="tab" data-id="register">Player Registration</button>
-  </div>`;
+  return `<div class="grid"><div class="stat"><b>${data.teams.length}</b><small>Teams</small></div><div class="stat"><b>${data.players.length}</b><small>Players</small></div><div class="stat"><b>${data.matches.filter(m => m.status === "ft").length}</b><small>Played</small></div><div class="stat"><b>${data.events.filter(e => e.type === "goal").length}</b><small>Goals</small></div></div><h2>Live Now</h2>${list(data.matches.filter(m => m.status === "live"), "No live matches.")}<h2>Upcoming</h2>${list(data.matches.filter(m => m.status === "upcoming").slice(0, 3), "No upcoming matches.")}<h2>Recent Results</h2>${list(data.matches.filter(m => m.status === "ft").slice(-3).reverse(), "No results yet.")}`;
 }
 
-const TABS = [
-  ["auction", "Auction"],
-  ["home", "Home"],
-  ["live", "Live Scores"],
-  ["fixtures", "Fixtures"],
-  ["results", "Results"],
-  ["table", "Points Table"],
-  ["teams", "Teams & Players"],
-  ["players", "Player Cards"],
-  ["register", "Register"],
-  ["scorers", "Top Scorers"]
-];
-
+const TABS = [["auction", "Auction"], ["home", "Home"], ["live", "Live"], ["fixtures", "Fixtures"], ["results", "Results"], ["table", "Table"], ["teams", "Teams"], ["players", "Player Cards"], ["register", "Register"], ["scorers", "Scorers"]];
 function render() {
   const tabs = isAdmin ? [...TABS, ["admin", "Admin"]] : TABS;
   $("nav").innerHTML = tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-id="${k}">${l}</button>`).join("");
   if (!loaded) { $("view").innerHTML = '<div class="empty">Loading…</div>'; return; }
-  const M = data.matches;
-  const views = {
-    home: homeView,
-    live: () => `<h2><span class="live-dot"></span>Live Scores</h2>${list(M.filter(m => m.status === "live"), "No live matches right now.")}`,
-    fixtures: () => `<h2>Fixtures</h2>${list(M.filter(m => m.status !== "ft"), "No fixtures scheduled.")}`,
-    results: () => `<h2>Match Results</h2>${list(M.filter(m => m.status === "ft"), "No results yet.")}`,
-    table: () => `<h2>Points Table</h2>${pointsTable()}`,
-    teams: () => `<h2>Teams &amp; Players</h2>${teamsView()}`,
-    players: playersView,
-    auction: auctionView,
-    register: registerView,
-    scorers: () => `<h2>Top Scorers &amp; Cards</h2>${scorersView()}`,
-    admin: () => isAdmin ? `<h2 style="margin-top:0">Admin Dashboard</h2>${adminView()}` : ""
-  };
+  const views = { home: homeView, live: () => list(data.matches.filter(m => m.status === "live"), "No live matches."), fixtures: () => list(data.matches.filter(m => m.status !== "ft"), "No fixtures."), results: () => list(data.matches.filter(m => m.status === "ft"), "No results."), table: pointsTable, teams: teamsView, players: playersView, auction: auctionView, register: registerView, scorers: scorersView, admin: () => isAdmin ? adminView() : "" };
   $("view").innerHTML = (views[tab] || views.home)();
 }
-
 function safeRender() {
   const a = document.activeElement;
-  if ((tab === "admin" || tab === "register" || tab === "players" || tab === "auction") && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("view").contains(a)) {
-    pendingRender = true;
-    return;
-  }
-  pendingRender = false;
-  render();
+  if ((tab === "admin" || tab === "register" || tab === "players" || tab === "auction") && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("view").contains(a)) { pendingRender = true; return; }
+  pendingRender = false; render();
 }
-document.addEventListener("focusout", () => {
-  if (pendingRender) setTimeout(() => {
-    const a = document.activeElement;
-    if (!(a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("view").contains(a))) safeRender();
-  }, 250);
-});
+document.addEventListener("focusout", () => { if (pendingRender) setTimeout(safeRender, 250); });
 
 function toast(msg) { const t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast.h); toast.h = setTimeout(() => t.style.display = "none", 2800); }
 const wa = text => window.open("https://wa.me/?text=" + encodeURIComponent(text), "_blank", "noopener");
 const SITE = window.location.origin + window.location.pathname;
 const val = id => ($(id) ? $(id).value : "");
-function shuffleArr(a) { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
+const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
 
 async function uploadToCloudinary(file) {
-  if (!file) return null;
-  if (!["image/jpeg", "image/png", "image/webp"].includes(file.type)) throw new Error("Only JPG, PNG, or WEBP images allowed.");
-  if (file.size > 5 * 1024 * 1024) throw new Error("Photo size must be under 5MB.");
   const fd = new FormData();
-  fd.append("file", file);
-  fd.append("upload_preset", CLOUDINARY.uploadPreset);
-  fd.append("folder", "tournament_live/players");
-  const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY.cloudName)}/image/upload`, {
-    method: "POST",
-    body: fd
-  });
+  fd.append("file", file); fd.append("upload_preset", CLOUDINARY.uploadPreset); fd.append("folder", "tournament_live/players");
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${encodeURIComponent(CLOUDINARY.cloudName)}/image/upload`, { method: "POST", body: fd });
   const json = await res.json();
-  if (!res.ok || !json.secure_url) throw new Error(json.error?.message || "Cloudinary upload failed.");
+  if (!res.ok || !json.secure_url) throw new Error(json.error?.message || "Upload failed");
   return { url: json.secure_url, publicId: json.public_id || "" };
 }
 
-const nowTime = () => new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-
 async function drawSoldPoster(playerId) {
-  const p = pById(playerId);
-  if (!p) return;
-  const canvas = $("posterCanvas");
-  const ctx = canvas.getContext("2d");
-  const w = canvas.width, h = canvas.height;
-  const grad = ctx.createLinearGradient(0, 0, 0, h);
-  grad.addColorStop(0, "#0b1938");
-  grad.addColorStop(0.55, "#060b17");
-  grad.addColorStop(1, "#040812");
-  ctx.fillStyle = grad;
-  ctx.fillRect(0, 0, w, h);
+  const p = pById(playerId); if (!p) return;
+  const canvas = $("posterCanvas"), ctx = canvas.getContext("2d");
+  ctx.fillStyle = "#060b17"; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  ctx.strokeStyle = "#39ff88"; ctx.lineWidth = 6; ctx.strokeRect(24, 24, canvas.width - 48, canvas.height - 48);
+  ctx.fillStyle = "#39ff88"; ctx.font = "900 32px system-ui,sans-serif"; ctx.fillText("TOURNAMENT LIVE · SOLD", 60, 95);
+  ctx.fillStyle = "#e8eefc"; ctx.font = "900 56px system-ui,sans-serif"; ctx.fillText(String(p.name || "").slice(0, 22), 60, 660);
+  ctx.fillStyle = "#ffd23f"; ctx.font = "800 34px system-ui,sans-serif"; ctx.fillText(`${p.position || "PLY"} · ${tName(p.teamId)}`, 60, 725);
+  ctx.fillStyle = "#39ff88"; ctx.font = "900 72px system-ui,sans-serif"; ctx.fillText(`₹${p.soldPrice ?? data.auction.currentBid ?? 0}`, 60, 840);
+  $("posterDownload").href = canvas.toDataURL("image/png");
+  lastPosterPayload = { canvas, caption: `SOLD! ${p.name} -> ${tName(p.teamId)} for ₹${p.soldPrice ?? 0}\n${SITE}` };
+  $("posterModal").classList.add("on");
+}
 
-  ctx.strokeStyle = "#39ff88";
-  ctx.lineWidth = 6;
-  ctx.strokeRect(24, 24, w - 48, h - 48);
+const actions = {
+  tab: el => { tab = el.dataset.id; render(); window.scrollTo(0, 0); },
+  auth: () => { if (isAdmin) signOut(auth); else { $("lErr").textContent = ""; $("loginModal").classList.add("on"); } },
+  closeLogin: () => $("loginModal").classList.remove("on"),
+  closePoster: () => $("posterModal").classList.remove("on"),
+  openPoster: el => drawSoldPoster(el.dataset.id),
+  sharePosterFile: () => {
+    if (!lastPosterPayload) return;
+    const { canvas, caption } = lastPosterPayload;
+    canvas.toBlob(async blob => {
+      if (blob && navigator.canShare) {
+        const f = new File([blob], "sold-poster.png", { type: "image/png" });
+        if (navigator.canShare({ files: [f] })) { try { await navigator.share({ files: [f], text: caption }); return; } catch {} }
+      }
+      wa(caption);
+    }, "image/png");
+  },
+  doLogin: async () => {
+    const email = $("lEmail").value.trim().toLowerCase();
+    if (email !== ADMIN_EMAIL) { $("lErr").textContent = "Admin only."; return; }
+    try { await signInWithEmailAndPassword(auth, email, $("lPass").value); $("loginModal").classList.remove("on"); $("lPass").value = ""; tab = "auction"; }
+    catch { $("lErr").textContent = "Login failed."; }
+  },
+  shareMatch: el => { const m = data.matches.find(x => x.id === el.dataset.id); if (m) wa(`${tName(m.home)} ${scoreTxt(m)} ${tName(m.away)}\n${SITE}`); },
+  shareTable: () => wa(table().map((r, i) => `${i + 1}. ${r.name} - ${r.pts} pts`).join("\n")),
+  sharePlayer: el => { const p = pById(el.dataset.id); if (p) wa(`${p.name} (${p.position || "PLY"}) · ${tName(p.teamId)}\n${SITE}`); },
+  shareAuction: () => { const a = data.auction, p = pById(a.activePlayerId); wa(`Auction: ${p ? p.name : ""} ₹${a.currentBid || 0}\n${SITE}`); },
+  savePurseDefault: () => { const amt = Math.max(0, parseInt(val("purseDef"), 10) || DEFAULT_PURSE); data.auction.purseDefault = amt; data.auction.purses = {}; data.teams.forEach(t => data.auction.purses[t.id] = amt); save(); toast("Purse updated"); render(); },
+  saveTeamPurse: el => { const tid = el.dataset.id; data.auction.purses[tid] = Math.max(0, parseInt(val("purse-" + tid), 10) || 0); save(); toast("Saved"); render(); },
+  startLot: () => { const pid = val("aucPlayer"); if (!pid) return toast("Select player"); data.auction.activePlayerId = pid; data.auction.basePrice = Math.max(0, parseInt(val("aucBase"), 10) || 0); data.auction.currentBid = data.auction.basePrice; data.auction.highestBidderId = ""; data.auction.status = "live"; save(); render(); },
+  quickBid: el => { const tid = val("aucTeam") || data.auction.highestBidderId; if (!tid) return toast("Select team"); const next = (data.auction.currentBid || data.auction.basePrice || 0) + (parseInt(el.dataset.inc, 10) || 100); if (next > remainingPurse(tid)) return toast("Exceeds purse"); adminSel.auctionBidder = tid; data.auction.currentBid = next; data.auction.highestBidderId = tid; data.auction.status = "live"; save(); render(); },
+  placeBid: () => { const tid = val("aucTeam"), bid = Math.max(0, parseInt(val("aucBid"), 10) || 0); if (!tid) return toast("Select team"); if (data.auction.highestBidderId && bid <= data.auction.currentBid) return toast("Bid must be higher"); if (bid > remainingPurse(tid)) return toast("Exceeds purse"); adminSel.auctionBidder = tid; data.auction.currentBid = bid; data.auction.highestBidderId = tid; data.auction.status = "live"; save(); render(); },
+  markSold: () => { const p = pById(data.auction.activePlayerId), tid = data.auction.highestBidderId || val("aucTeam"), amt = Math.max(0, Number(data.auction.currentBid || data.auction.basePrice || 0)); if (!p || !tid) return toast("Pick player & team"); if (amt > remainingPurse(tid)) return toast("Exceeds purse"); p.teamId = tid; p.soldPrice = amt; p.auctionReady = false; data.auction.unsoldIds = data.auction.unsoldIds.filter(id => id !== p.id); data.auction.status = "sold"; data.auction.history.push({ playerId: p.id, playerName: p.name, teamId: tid, teamName: tName(tid), amount: amt, status: "sold", time: nowTime() }); save(); render(); drawSoldPoster(p.id); },
+  markUnsold: () => { const p = pById(data.auction.activePlayerId); if (!p) return; if (!data.auction.unsoldIds.includes(p.id)) data.auction.unsoldIds.push(p.id); data.auction.status = "unsold"; data.auction.history.push({ playerId: p.id, playerName: p.name, status: "unsold", time: nowTime() }); save(); render(); },
+  requeueUnsold: () => { data.auction.unsoldIds = []; data.auction.status = "idle"; save(); render(); },
+  undoAuction: () => { const last = data.auction.history.pop(); if (!last) return; const p = pById(last.playerId); if (p && last.status === "sold") { p.teamId = ""; delete p.soldPrice; p.auctionReady = true; } data.auction.status = "idle"; save(); render(); },
+  clearPhoto: () => { regDraft.photoUrl = ""; regDraft.photoPublicId = ""; render(); },
+  submitReg: async () => { const name = val("rName").trim(); if (!name) { regDraft.error = "Enter name"; render(); return; } regDraft.submitting = true; render(); try { await addDoc(regCol, { name, position: val("rPos") || "ST", jersey: parseInt(val("rJersey"), 10) || null, age: parseInt(val("rAge"), 10) || null, foot: val("rFoot") || "Right", preferredTeamId: val("rTeam") || "", phone: val("rPhone").trim(), bio: val("rBio").trim(), photoUrl: safeUrl(regDraft.photoUrl), photoPublicId: regDraft.photoPublicId || "", status: "pending", auctionReady: false, createdAt: serverTimestamp() }); regDraft = { photoUrl: "", photoPublicId: "", uploading: false, submitting: false, submitted: true, error: "" }; toast("Submitted"); } catch (e) { regDraft.submitting = false; regDraft.error = e.message; } render(); },
+  regFilter: el => { adminSel.regFilter = el.dataset.id; render(); },
+  approveReg: async el => { const r = registrations.find(x => x.id === el.dataset.id); if (!r) return; const teamId = val("apTeam-" + r.id) || ""; const pid = r.approvedPlayerId || uid(); const card = { id: pid, name: r.name, teamId, position: r.position || "ST", jersey: r.jersey || null, age: r.age || null, foot: r.foot || "Right", bio: r.bio || "", photoUrl: safeUrl(r.photoUrl), registrationId: r.id, auctionReady: !teamId }; const idx = data.players.findIndex(x => x.id === pid); if (idx >= 0) data.players[idx] = { ...data.players[idx], ...card }; else data.players.push(card); await save(); await updateDoc(doc(db, "playerRegistrations", r.id), { status: "approved", auctionReady: !teamId, approvedPlayerId: pid, assignedTeamId: teamId, reviewedAt: serverTimestamp() }); toast("Approved"); render(); },
+  rejectReg: async el => { await updateDoc(doc(db, "playerRegistrations", el.dataset.id), { status: "rejected", auctionReady: false }); toast("Rejected"); render(); },
+  delReg: async el => { await deleteDoc(doc(db, "playerRegistrations", el.dataset.id)); toast("Deleted"); render(); }
+};
 
-  ctx.fillStyle = "#39ff88";
-  ctx.font = "900 32px system-ui,sans-serif";
-  ctx.fillText("TOURNAMENT LIVE · AUCTION SOLD", 60, 92);
-
-  const imgUrl = safeUrl(p.photoUrl);
-  if (imgUrl) {
-    try {
-      const img = new Image();
-      img.crossOrigin = "anonymous";
-      await new Promise((res, rej) => { img.onload = res; img.onerror = rej; img.src = imgUrl; });
-      const boxY = 135, boxH = 440, boxW = w - 120;
-      ctx.save();
-      ctx.beginPath();
-      ctx.roundRect(60, boxY, boxW, boxH, 24);
-      ctx.clip();
-      ctx.drawImage(img, 60, boxY, boxW, boxH);
-      ctx.restore();
-    } catch {}
+document.addEventListener("click", e => {
+  const el = e.target.closest("[data-act]");
+  if (!el || !actions[el.dataset.act]) return;
+  const pub = ["tab", "auth", "closeLogin", "closePoster", "openPoster", "sharePosterFile", "doLogin", "shareMatch", "shareTable", "sharePlayer", "shareAuction", "clearPhoto", "submitReg"];
+  if (!isAdmin && !pub.includes(el.dataset.act)) return;
+  actions[el.dataset.act](el);
+});
+document.addEventListener("change", async e => {
+  if (e.target.id === "aucTeam") adminSel.auctionBidder = e.target.value;
+  if (e.target.id === "pfQ") { playerFilter.q = e.target.value; render(); }
+  if (e.target.id === "pfPos") { playerFilter.pos = e.target.value; render(); }
+  if (e.target.id === "rPhotoFile" && e.target.files?.[0]) {
+    regDraft.uploading = true; render();
+    try { const up = await uploadToCloudinary(e.target.files[0]); regDraft.photoUrl = up.url; regDraft.photoPublicId = up.publicId; toast("Photo uploaded"); }
+    catch (err) { regDraft.error = err.message; }
+    finally { regDraft.uploading = false; render(); }
   }
+});
+$("lPass").addEventListener("keydown", e => { if (e.key === "Enter") actions.doLogin(); });
+$("loginModal").addEventListener("click", e => { if (e.target.id === "loginModal") actions.closeLogin(); });
+$("posterModal").addEventListener("click", e => { if (e.target.id === "posterModal") actions.closePoster(); });
 
-  ctx.fillStyle = "#e8eefc";
-  ctx.font = "900 56px system-ui,sans-serif";
-  ctx.fillText(String(p.name || "PLAYER").slice(0, 22), 60, 650);
-
-  ctx.fillStyle = "#ffd23f";
-  ctx.font = "800 34px system-ui,sans-serif";
-  ctx.fillText(`${p.position || "PLY"}  ·  TEAM: ${tName(p.teamId)}`, 60, 715);
-
-  ctx.fillStyle = "#39ff88";
-  ctx.font = "900 72px system-ui,sans-serif";
-  ctx.fillText(`SOLD · ₹${p.soldPrice ?? data.auction.currentBid ?? 0}`, 60, 835);
-
-  ctx.fillStyle = "#8b9bc2";
-  ctx.font = "700 24px system-ui,sans-serif";
-  ctx.fillText(SITE, 60, 925);
-
-  const dataUrl = canvas.toDataURL("image/png");
-  $("posterDownload").href = dataUrl;
-  lastPosterPayload = {
-    canvas,
-    caption: `SOLD! ${p.name} (${p.position || "PLY"}) -> ${tName(p.teamId)} for ₹${p.soldPrice
+bindRegistrationsListener();
+render();
+</script>
+</body>
+</html>
