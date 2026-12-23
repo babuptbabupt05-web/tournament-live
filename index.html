@@ -14,8 +14,6 @@ header{position:sticky;top:0;z-index:20;background:linear-gradient(180deg,#0a122
 .top{display:flex;align-items:center;justify-content:space-between;gap:8px}
 h1{margin:0;font-size:19px;letter-spacing:1.5px;font-weight:900}
 h1 span{color:var(--neon)}
-.live-dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--red);margin-right:5px;animation:pulse 1.2s infinite}
-@keyframes pulse{50%{opacity:.25}}
 nav{display:flex;gap:6px;overflow-x:auto;padding:8px 0 2px;scrollbar-width:none}
 nav::-webkit-scrollbar{display:none}
 nav button{flex:0 0 auto;background:var(--card);color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:8px 14px;font-weight:700;font-size:13px;cursor:pointer}
@@ -24,28 +22,19 @@ main{max-width:920px;margin:0 auto;padding:14px}
 h2{font-size:15px;margin:18px 0 10px;color:var(--neon);text-transform:uppercase;letter-spacing:1px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px}
-.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
 .stat{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center}
 .stat b{display:block;font-size:26px;color:var(--neon)}
 .stat small{color:var(--mut)}
-.match .row{display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:8px}
-.match .t{font-weight:700;overflow-wrap:anywhere}
-.match .t.r{text-align:right}
-.score{background:#050a16;border:1px solid var(--line);border-radius:10px;padding:6px 12px;font-size:20px;font-weight:900;min-width:78px;text-align:center}
-.meta{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:8px;color:var(--mut);font-size:12px;flex-wrap:wrap}
 .badge{display:inline-block;border-radius:999px;padding:2px 9px;font-size:11px;font-weight:800}
-.b-live{background:var(--red);color:#fff}.b-ft{background:#22305a;color:var(--txt)}.b-up{background:#14335a;color:var(--blue)}
 .b-ok{background:rgba(57,255,136,.16);color:var(--neon);border:1px solid rgba(57,255,136,.35)}
 .b-pend{background:rgba(255,210,63,.16);color:var(--yel);border:1px solid rgba(255,210,63,.35)}
 .b-rej{background:rgba(255,77,109,.18);color:var(--red);border:1px solid rgba(255,77,109,.4)}
-.ev{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px;font-size:12.5px;border-top:1px dashed var(--line);padding-top:8px}
-.ev div:last-child{text-align:right}
-.ev .y{display:inline-block;width:9px;height:12px;background:var(--yel);border-radius:2px;vertical-align:middle;margin-left:3px}
+.b-up{background:#14335a;color:var(--blue)}
 table{width:100%;border-collapse:collapse;font-size:13.5px}
 th,td{padding:9px 6px;text-align:center;border-bottom:1px solid var(--line)}
 th{color:var(--mut);font-size:11px;text-transform:uppercase}
 td.n,th.n{text-align:left}
-tr.q td:first-child{box-shadow:inset 3px 0 var(--neon)}
 .scroll{overflow-x:auto}
 button.btn,a.btn{background:var(--neon);color:#04110a;border:0;border-radius:10px;padding:10px 14px;font-weight:800;font-size:13px;cursor:pointer;text-decoration:none;display:inline-block}
 button.btn.alt{background:var(--card2);color:var(--txt);border:1px solid var(--line)}
@@ -53,12 +42,11 @@ button.btn.wa{background:#25d366;color:#04210f}
 button.btn.dng{background:var(--red);color:#fff}
 button.btn.yel{background:var(--yel);color:#1b1400}
 button.btn.sm{padding:6px 10px;font-size:12px}
-button.btn:disabled{opacity:.5;cursor:not-allowed}
 input,select,textarea{background:#050a16;color:var(--txt);border:1px solid var(--line);border-radius:10px;padding:10px;font-size:15px;width:100%;min-width:0;font-family:inherit}
 textarea{min-height:74px;resize:vertical}
 input[type=number]{width:92px;text-align:center}
 .form{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;align-items:end}
-.form label,.field label{font-size:11px;color:var(--mut);display:block;margin-bottom:4px;text-transform:uppercase;letter-spacing:.4px}
+.field label{font-size:11px;color:var(--mut);display:block;margin-bottom:4px;text-transform:uppercase}
 .rowflex{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
 .sp{flex:1}
 .mut{color:var(--mut)}.empty{color:var(--mut);text-align:center;padding:18px}
@@ -66,30 +54,22 @@ input[type=number]{width:92px;text-align:center}
 .pl:last-child{border:0}
 .chip{display:inline-block;background:var(--card2);border:1px solid var(--line);border-radius:8px;padding:2px 8px;font-size:12px;margin-left:5px}
 .chip.g{color:var(--neon)}.chip.y{color:var(--yel)}.chip.b{color:var(--blue)}
-.pcard{position:relative;background:linear-gradient(165deg,#132145 0%,#0b1328 58%,#060b17 100%);border:1px solid #2b3f73;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
+.pcard{background:linear-gradient(165deg,#132145 0%,#0b1328 58%,#060b17 100%);border:1px solid #2b3f73;border-radius:16px;overflow:hidden;display:flex;flex-direction:column}
 .pcard-top{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.08)}
-.pcard-pos{font-weight:900;font-size:13px;color:var(--neon);letter-spacing:1px}
-.pcard-num{font-weight:900;font-size:18px;color:var(--yel)}
 .pcard-img{width:100%;aspect-ratio:4/3;object-fit:cover;background:#070d1d;display:block}
-.pcard-ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#070d1d;color:var(--mut);font-size:38px;font-weight:900}
-.pcard-body{padding:12px;display:flex;flex-direction:column;gap:8px;flex:1}
-.pcard-name{font-size:17px;font-weight:900;line-height:1.2}
-.pcard-meta{display:flex;flex-wrap:wrap;gap:6px;font-size:12px;color:var(--mut)}
-.pcard-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-top:auto;padding-top:8px;border-top:1px dashed rgba(255,255,255,.12);text-align:center}
-.pcard-stats b{display:block;font-size:14px;color:var(--txt)}.pcard-stats small{font-size:10px;color:var(--mut)}
-.avatar-sm{width:46px;height:46px;border-radius:10px;object-fit:cover;border:1px solid var(--line);background:#070d1d;flex:0 0 auto}
+.pcard-ph{width:100%;aspect-ratio:4/3;display:flex;align-items:center;justify-content:center;background:#070d1d;color:var(--mut);font-size:36px;font-weight:900}
+.pcard-body{padding:12px;display:flex;flex-direction:column;gap:8px}
 .preview-box{display:flex;align-items:center;gap:12px;background:var(--card2);border:1px dashed var(--line);border-radius:12px;padding:10px}
-.preview-box img{width:76px;height:76px;border-radius:12px;object-fit:cover;background:#060b17}
+.preview-box img{width:76px;height:76px;border-radius:12px;object-fit:cover}
 .auction-stage{display:grid;grid-template-columns:minmax(220px,280px) 1fr;gap:14px;align-items:start}
 @media (max-width:680px){.auction-stage{grid-template-columns:1fr}}
 .bid-box{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px}
-.bid-amt{font-size:32px;font-weight:900;color:var(--neon);line-height:1.1}
+.bid-amt{font-size:32px;font-weight:900;color:var(--neon)}
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.72);display:none;align-items:center;justify-content:center;z-index:50;padding:16px}
 .modal.on{display:flex}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;width:100%;max-width:420px;max-height:90vh;overflow:auto}
 .err{color:var(--red);font-size:13px;min-height:18px;margin:6px 0}
 .toast{position:fixed;left:50%;bottom:calc(18px + env(safe-area-inset-bottom,0));transform:translateX(-50%);background:var(--card2);border:1px solid var(--neon);color:var(--txt);padding:10px 16px;border-radius:12px;z-index:60;display:none;max-width:92%}
-.hide{display:none!important}
 </style>
 </head>
 <body>
@@ -101,9 +81,14 @@ input[type=number]{width:92px;text-align:center}
       <button class="btn alt sm" id="authBtn" data-act="auth">Admin Login</button>
     </div>
   </div>
-  <nav id="nav"></nav>
+  <nav id="nav">
+    <button class="on" data-act="tab" data-id="auction">Auction</button>
+    <button data-act="tab" data-id="home">Home</button>
+    <button data-act="tab" data-id="players">Player Cards</button>
+    <button data-act="tab" data-id="register">Register</button>
+  </nav>
 </header>
-<main id="view"><div class="empty">Loading…</div></main>
+<main id="view"><div class="empty">Connecting to Tournament Live…</div></main>
 
 <div class="modal" id="loginModal">
   <div class="box">
@@ -135,10 +120,12 @@ input[type=number]{width:92px;text-align:center}
 <div class="toast" id="toast"></div>
 
 <script>
-window.addEventListener("error", function (e) {
+function showBootError(msg) {
   var v = document.getElementById("view");
-  if (v) v.innerHTML = '<div class="empty">Script error: ' + String(e.message || e) + '</div>';
-});
+  if (v) v.innerHTML = '<div class="card" style="border-color:#ff4d6d"><b>Error:</b> ' + String(msg || "Unknown") + '</div>';
+}
+window.addEventListener("error", function (e) { showBootError(e.message || e); });
+window.addEventListener("unhandledrejection", function (e) { showBootError(e.reason && (e.reason.message || e.reason) || e); });
 </script>
 
 <script type="module">
@@ -170,10 +157,8 @@ const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(3
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const safeUrl = u => {
   if (!u || typeof u !== "string") return "";
-  try {
-    const parsed = new URL(u);
-    return (parsed.protocol === "https:" && parsed.hostname.endsWith("cloudinary.com")) ? parsed.href : "";
-  } catch { return ""; }
+  try { const p = new URL(u); return (p.protocol === "https:" && p.hostname.endsWith("cloudinary.com")) ? p.href : ""; }
+  catch { return ""; }
 };
 const $ = id => document.getElementById(id);
 const opts = (arr, sel, ph) => (ph ? `<option value="">${esc(ph)}</option>` : "") + arr.map(([v, l]) => `<option value="${esc(v)}" ${v === sel ? "selected" : ""}>${esc(l)}</option>`).join("");
@@ -181,8 +166,8 @@ const opts = (arr, sel, ph) => (ph ? `<option value="">${esc(ph)}</option>` : ""
 const DEFAULT_TEAMS = ["Soldiers", "Los Santos", "Zenix", "Kulappully Blasters"];
 let data = { teams: [], matches: [], adjustments: {}, players: [], events: [], auction: { purseDefault: DEFAULT_PURSE, purses: {}, activePlayerId: "", basePrice: 500, currentBid: 0, highestBidderId: "", status: "idle", unsoldIds: [], history: [] } };
 let registrations = [];
-let isAdmin = false, tab = "auction", loaded = false, regLoaded = false, pendingRender = false;
-let adminSel = { matchId: "", teamId: "", regFilter: "pending", auctionBidder: "" };
+let isAdmin = false, tab = "auction", loaded = false, pendingRender = false;
+let adminSel = { regFilter: "pending", auctionBidder: "" };
 let playerFilter = { q: "", pos: "" };
 let regDraft = { photoUrl: "", photoPublicId: "", uploading: false, submitting: false, submitted: false, error: "" };
 let lastPosterPayload = null;
@@ -206,16 +191,12 @@ function normaliseAuction(a, teams) {
 function normalise(d) {
   d = d || {};
   const teams = (d.teams || []).map(t => typeof t === "string" ? { id: t, name: t } : { id: t.id ?? t.name, name: t.name ?? t.id });
-  const matches = (d.matches || []).map(m => ({
-    id: m.id ?? uid(), home: m.home, away: m.away,
-    hs: m.hs ?? null, as: m.as ?? null,
-    status: ["upcoming", "live", "ft"].includes(m.status) ? m.status : "upcoming",
-    round: m.round || "League"
-  }));
+  const matches = (d.matches || []).map(m => ({ id: m.id ?? uid(), home: m.home, away: m.away, hs: m.hs ?? null, as: m.as ?? null, status: ["upcoming", "live", "ft"].includes(m.status) ? m.status : "upcoming", round: m.round || "League" }));
   return { teams, matches, adjustments: d.adjustments || {}, players: d.players || [], events: d.events || [], auction: normaliseAuction(d.auction, teams) };
 }
 const tName = id => (data.teams.find(t => t.id === id) || {}).name || (id || "Auction Pool");
 const pById = id => data.players.find(p => p.id === id);
+const remainingPurse = tid => Math.max(0, Number(data.auction.purses?.[tid] ?? data.auction.purseDefault ?? DEFAULT_PURSE) - data.players.filter(p => p.teamId === tid && typeof p.soldPrice === "number").reduce((s, p) => s + Number(p.soldPrice || 0), 0));
 
 async function save() {
   try { await setDoc(ref, data, { merge: true }); }
@@ -226,16 +207,12 @@ onSnapshot(ref, snap => {
   data = snap.exists() ? normalise(snap.data()) : normalise({ teams: DEFAULT_TEAMS });
   loaded = true;
   safeRender();
-}, err => { $("view").innerHTML = `<div class="empty">Could not load data: ${esc(err.code || err.message)}</div>`; });
+}, err => showBootError("Firestore read failed: " + (err.code || err.message)));
 
-function bindRegistrationsListener() {
-  onSnapshot(regCol, snap => {
-    registrations = snap.docs.map(d => ({ id: d.id, ...d.data() }))
-      .sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
-    regLoaded = true;
-    safeRender();
-  }, () => { regLoaded = true; });
-}
+onSnapshot(regCol, snap => {
+  registrations = snap.docs.map(d => ({ id: d.id, ...d.data() })).sort((a, b) => (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0));
+  safeRender();
+}, () => {});
 
 onAuthStateChanged(auth, u => {
   if (u && (u.email || "").toLowerCase() !== ADMIN_EMAIL) { signOut(auth); isAdmin = false; return; }
@@ -246,71 +223,12 @@ onAuthStateChanged(auth, u => {
   safeRender();
 });
 
-function table() {
-  const rows = {};
-  data.teams.forEach(t => rows[t.id] = { id: t.id, name: t.name, p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0, adj: Number(data.adjustments[t.id]) || 0 });
-  data.matches.filter(m => m.status === "ft" && rows[m.home] && rows[m.away]).forEach(m => {
-    const h = rows[m.home], a = rows[m.away], hs = Number(m.hs) || 0, as = Number(m.as) || 0;
-    h.p++; a.p++; h.gf += hs; h.ga += as; a.gf += as; a.ga += hs;
-    if (hs > as) { h.w++; a.l++; } else if (hs < as) { a.w++; h.l++; } else { h.d++; a.d++; }
-  });
-  return Object.values(rows).map(r => ({ ...r, gd: r.gf - r.ga, pts: r.w * 3 + r.d + r.adj }))
-    .sort((a, b) => b.pts - a.pts || b.gd - a.gd || b.gf - a.gf || a.name.localeCompare(b.name));
-}
-function playerStats() {
-  return data.players.map(p => ({
-    ...p,
-    goals: data.events.filter(e => e.playerId === p.id && e.type === "goal").length,
-    yellows: data.events.filter(e => e.playerId === p.id && e.type === "yellow").length
-  }));
-}
-function remainingPurse(teamId) {
-  const base = Number(data.auction.purses?.[teamId] ?? data.auction.purseDefault ?? DEFAULT_PURSE);
-  const spent = data.players.filter(p => p.teamId === teamId && typeof p.soldPrice === "number").reduce((s, p) => s + Number(p.soldPrice || 0), 0);
-  return Math.max(0, base - spent);
-}
-
-const scoreTxt = m => m.status === "upcoming" ? "vs" : `${m.hs ?? 0} - ${m.as ?? 0}`;
-const badge = s => s === "live" ? '<span class="badge b-live">LIVE</span>' : s === "ft" ? '<span class="badge b-ft">FT</span>' : '<span class="badge b-up">UPCOMING</span>';
-const regBadge = s => s === "approved" ? '<span class="badge b-ok">APPROVED</span>' : s === "rejected" ? '<span class="badge b-rej">REJECTED</span>' : '<span class="badge b-pend">PENDING</span>';
-
-function matchCard(m, idx = 0) {
-  const ev = data.events.filter(e => e.matchId === m.id).sort((a, b) => (a.minute || 0) - (b.minute || 0));
-  const side = tid => ev.filter(e => (pById(e.playerId) || {}).teamId === tid).map(e => {
-    const p = pById(e.playerId); if (!p) return "";
-    return e.type === "goal" ? `<div>⚽ ${esc(p.name)}${e.minute ? ` ${esc(e.minute)}'` : ""}</div>` : `<div>${esc(p.name)}<span class="y"></span>${e.minute ? ` ${esc(e.minute)}'` : ""}</div>`;
-  }).join("");
-  return `<div class="card match"><div class="row"><div class="t">${esc(tName(m.home))}</div><div class="score">${scoreTxt(m)}</div><div class="t r">${esc(tName(m.away))}</div></div>${ev.length ? `<div class="ev"><div>${side(m.home)}</div><div>${side(m.away)}</div></div>` : ""}<div class="meta"><span>${badge(m.status)} <span style="margin-left:6px">${esc(`Match ${idx + 1} · ${m.round || "League"}`)}</span></span><button class="btn wa sm" data-act="shareMatch" data-id="${esc(m.id)}">Share</button></div></div>`;
-}
-const list = (arr, empty) => arr.length ? arr.map((m, i) => matchCard(m, i)).join("") : `<div class="empty">${empty}</div>`;
-
-function pointsTable() {
-  const t = table();
-  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Team</th><th>P</th><th>W</th><th>D</th><th>L</th><th>GD</th><th>Pts</th></tr></thead><tbody>${t.map((r, i) => `<tr class="${i < 2 ? "q" : ""}"><td>${i + 1}</td><td class="n"><b>${esc(r.name)}</b></td><td>${r.p}</td><td>${r.w}</td><td>${r.d}</td><td>${r.l}</td><td>${r.gd > 0 ? "+" : ""}${r.gd}</td><td><b style="color:var(--neon)">${r.pts}</b></td></tr>`).join("") || '<tr><td colspan="8" class="empty">No teams yet</td></tr>'}</tbody></table></div><div class="rowflex"><button class="btn wa" data-act="shareTable">Share Points Table</button></div>`;
-}
-function scorersView() {
-  const s = playerStats().sort((a, b) => b.goals - a.goals || b.yellows - a.yellows || a.name.localeCompare(b.name));
-  if (!s.length) return '<div class="empty">No approved players yet.</div>';
-  return `<div class="card scroll"><table><thead><tr><th>#</th><th class="n">Player</th><th class="n">Team</th><th>⚽</th><th>🟨</th></tr></thead><tbody>${s.map((p, i) => `<tr><td>${i + 1}</td><td class="n"><b>${esc(p.name)}</b></td><td class="n mut">${esc(tName(p.teamId))}</td><td><b style="color:var(--neon)">${p.goals}</b></td><td style="color:var(--yel)">${p.yellows}</td></tr>`).join("")}</tbody></table></div>`;
-}
-function teamsView() {
-  if (!data.teams.length) return '<div class="empty">No teams yet.</div>';
-  const stats = playerStats();
-  return data.teams.map(t => {
-    const ps = stats.filter(p => p.teamId === t.id);
-    return `<div class="card"><div class="rowflex"><b style="font-size:16px">${esc(t.name)}</b><span class="chip g">Purse: ₹${remainingPurse(t.id)}</span><span class="sp"></span><span class="mut">${ps.length} players</span></div>${ps.length ? ps.map(p => `<div class="pl"><span><b>${esc(p.name)}</b>${p.position ? `<span class="chip b">${esc(p.position)}</span>` : ""}${typeof p.soldPrice === "number" ? `<span class="chip y">₹${p.soldPrice}</span>` : ""}</span><span>${p.goals ? `<span class="chip g">⚽ ${p.goals}</span>` : ""}</span></div>`).join("") : '<div class="mut" style="padding:8px 0">No players yet.</div>'}</div>`;
-  }).join("");
-}
 function playerCardHtml(p) {
   const photo = safeUrl(p.photoUrl);
   const initials = (p.name || "P").trim().split(/\s+/).slice(0, 2).map(x => x[0]).join("").toUpperCase();
-  return `<div class="pcard"><div class="pcard-top"><span class="pcard-pos">${esc(p.position || "PLY")}</span><span class="pcard-num">${p.jersey ? "#" + esc(p.jersey) : "CARD"}</span></div>${photo ? `<img class="pcard-img" src="${esc(photo)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="pcard-ph">${esc(initials)}</div>`}<div class="pcard-body"><div class="pcard-name">${esc(p.name)}</div><div class="pcard-meta"><span>${esc(tName(p.teamId))}</span>${p.foot ? `<span>· ${esc(p.foot)}</span>` : ""}</div><div class="pcard-stats"><div><b>${p.goals ?? 0}</b><small>GOALS</small></div><div><b>${p.yellows ?? 0}</b><small>CARDS</small></div><div><b>${typeof p.soldPrice === "number" ? "₹" + p.soldPrice : (p.auctionReady ? "POOL" : "ROSTER")}</b><small>STATUS</small></div></div><button class="btn wa sm" data-act="sharePlayer" data-id="${esc(p.id)}">Share Card</button></div></div>`;
+  return `<div class="pcard"><div class="pcard-top"><b style="color:var(--neon)">${esc(p.position || "PLY")}</b><b>${p.jersey ? "#" + esc(p.jersey) : "CARD"}</b></div>${photo ? `<img class="pcard-img" src="${esc(photo)}" alt="${esc(p.name)}" loading="lazy">` : `<div class="pcard-ph">${esc(initials)}</div>`}<div class="pcard-body"><b style="font-size:17px">${esc(p.name)}</b><div class="mut" style="font-size:12px">${esc(tName(p.teamId))}${p.foot ? " · " + esc(p.foot) : ""}</div><div class="mut" style="font-size:12px">${typeof p.soldPrice === "number" ? "SOLD · ₹" + p.soldPrice : (p.auctionReady ? "IN AUCTION POOL" : "ROSTER")}</div><button class="btn wa sm" data-act="sharePlayer" data-id="${esc(p.id)}">Share Card</button></div></div>`;
 }
-function playersView() {
-  const stats = playerStats();
-  const filtered = stats.filter(p => (!playerFilter.q || p.name.toLowerCase().includes(playerFilter.q.toLowerCase())) && (!playerFilter.pos || p.position === playerFilter.pos));
-  return `<div class="rowflex"><h2>Approved Player Cards</h2><span class="sp"></span><button class="btn sm" data-act="tab" data-id="register">+ Register</button></div><div class="card"><div class="form"><div><label>Search</label><input id="pfQ" value="${esc(playerFilter.q)}"></div><div><label>Position</label><select id="pfPos">${opts([["", "All"], ...POSITIONS.map(x => [x, x])], playerFilter.pos)}</select></div></div></div>${filtered.length ? `<div class="cards-grid">${filtered.map(playerCardHtml).join("")}</div>` : '<div class="empty">No player cards yet.</div>'}`;
-}
+
 function auctionView() {
   const a = data.auction || normaliseAuction({}, data.teams);
   const pool = data.players.filter(p => p.auctionReady && !p.teamId);
@@ -318,37 +236,46 @@ function auctionView() {
   const active = pById(a.activePlayerId);
   const teamOpts = data.teams.map(t => [t.id, `${t.name} (₹${remainingPurse(t.id)})`]);
   const bidderId = adminSel.auctionBidder || a.highestBidderId || (data.teams[0]?.id || "");
-  return `<div class="rowflex"><h2>Player Auction</h2><span class="sp"></span><span class="badge b-up">${esc((a.status || "idle").toUpperCase())}</span></div>
+  return `<h2>Player Auction <span class="badge b-up" style="margin-left:8px">${esc((a.status || "idle").toUpperCase())}</span></h2>
   <div class="card"><div class="grid"><div class="stat"><b>${pool.length}</b><small>In Pool</small></div><div class="stat"><b>${unsoldPlayers.length}</b><small>Unsold</small></div><div class="stat"><b>${a.history.filter(h => h.status === "sold").length}</b><small>Sold</small></div><div class="stat"><b>₹${a.basePrice}</b><small>Base</small></div></div></div>
-  <div class="card"><div class="auction-stage"><div>${active ? playerCardHtml(active) : '<div class="empty">No active player.</div>'}</div><div class="bid-box"><div class="mut" style="font-size:12px">CURRENT BID</div><div class="bid-amt">₹${a.currentBid || 0}</div><div style="margin-top:6px">Leader: <b>${esc(a.highestBidderId ? tName(a.highestBidderId) : "None")}</b></div>${isAdmin ? `<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="form"><div><label>Pool Player</label><select id="aucPlayer">${opts(pool.map(p => [p.id, `${p.name} (${p.position || "PLY"})`]), a.activePlayerId, "Select")}</select></div><div><label>Base ₹</label><input id="aucBase" type="number" min="0" value="${a.basePrice}"></div><button class="btn" data-act="startLot">Start Lot</button></div><div class="form" style="margin-top:10px"><div><label>Team</label><select id="aucTeam">${opts(teamOpts, bidderId, "Select")}</select></div><div><label>Bid ₹</label><input id="aucBid" type="number" min="0" value="${Math.max(a.basePrice, (a.currentBid || 0) + 100)}"></div><button class="btn yel" data-act="placeBid">Place Bid</button></div><div class="rowflex" style="margin-top:10px"><button class="btn alt sm" data-act="quickBid" data-inc="50">+₹50</button><button class="btn alt sm" data-act="quickBid" data-inc="100">+₹100</button><button class="btn alt sm" data-act="quickBid" data-inc="250">+₹250</button><button class="btn sm" data-act="markSold">SOLD</button><button class="btn dng sm" data-act="markUnsold">UNSOLD</button></div><div class="rowflex" style="margin-top:8px">${unsoldPlayers.length ? `<button class="btn alt sm" data-act="requeueUnsold">Re-Queue (${unsoldPlayers.length})</button>` : ""}${a.history.length ? `<button class="btn alt sm" data-act="undoAuction">Undo Last</button>` : ""}</div>` : ""}<div class="rowflex" style="margin-top:12px"><button class="btn wa sm" data-act="shareAuction">Share</button>${active && a.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(active.id)}">Sold Poster</button>` : ""}</div></div></div></div>
+  <div class="card"><div class="auction-stage"><div>${active ? playerCardHtml(active) : '<div class="empty">No active player.</div>'}</div><div class="bid-box"><div class="mut" style="font-size:12px">CURRENT BID</div><div class="bid-amt">₹${a.currentBid || 0}</div><div style="margin-top:6px">Leader: <b>${esc(a.highestBidderId ? tName(a.highestBidderId) : "None")}</b></div>${isAdmin ? `<hr style="border:0;border-top:1px solid var(--line);margin:12px 0"><div class="form"><div class="field"><label>Pool Player</label><select id="aucPlayer">${opts(pool.map(p => [p.id, `${p.name} (${p.position || "PLY"})`]), a.activePlayerId, "Select")}</select></div><div class="field"><label>Base ₹</label><input id="aucBase" type="number" min="0" value="${a.basePrice}"></div><button class="btn" data-act="startLot">Start Lot</button></div><div class="form" style="margin-top:10px"><div class="field"><label>Team</label><select id="aucTeam">${opts(teamOpts, bidderId, "Select")}</select></div><div class="field"><label>Bid ₹</label><input id="aucBid" type="number" min="0" value="${Math.max(a.basePrice, (a.currentBid || 0) + 100)}"></div><button class="btn yel" data-act="placeBid">Place Bid</button></div><div class="rowflex" style="margin-top:10px"><button class="btn alt sm" data-act="quickBid" data-inc="50">+₹50</button><button class="btn alt sm" data-act="quickBid" data-inc="100">+₹100</button><button class="btn alt sm" data-act="quickBid" data-inc="250">+₹250</button><button class="btn sm" data-act="markSold">SOLD</button><button class="btn dng sm" data-act="markUnsold">UNSOLD</button></div><div class="rowflex" style="margin-top:8px">${unsoldPlayers.length ? `<button class="btn alt sm" data-act="requeueUnsold">Re-Queue (${unsoldPlayers.length})</button>` : ""}${a.history.length ? `<button class="btn alt sm" data-act="undoAuction">Undo Last</button>` : ""}</div>` : ""}<div class="rowflex" style="margin-top:12px"><button class="btn wa sm" data-act="shareAuction">Share</button>${active && a.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(active.id)}">Sold Poster</button>` : ""}</div></div></div></div>
   <h2>Team Purses</h2><div class="card scroll"><table><thead><tr><th class="n">Team</th><th>Base</th><th>Remaining</th>${isAdmin ? "<th>Edit</th>" : ""}</tr></thead><tbody>${data.teams.map(t => `<tr><td class="n"><b>${esc(t.name)}</b></td><td>₹${Number(a.purses?.[t.id] ?? a.purseDefault ?? DEFAULT_PURSE)}</td><td><b style="color:var(--neon)">₹${remainingPurse(t.id)}</b></td>${isAdmin ? `<td><span class="rowflex" style="justify-content:center"><input type="number" min="0" id="purse-${esc(t.id)}" value="${Number(a.purses?.[t.id] ?? a.purseDefault ?? DEFAULT_PURSE)}"><button class="btn alt sm" data-act="saveTeamPurse" data-id="${esc(t.id)}">Save</button></span></td>` : ""}</tr>`).join("")}</tbody></table></div>
   <h2>Auction History</h2><div class="card">${a.history.length ? [...a.history].reverse().slice(0, 20).map(h => `<div class="pl"><span><b>${esc(h.playerName)}</b> ${h.status === "sold" ? `<span class="chip g">SOLD ₹${h.amount}</span> → ${esc(h.teamName)}` : `<span class="chip y">UNSOLD</span>`}</span>${h.status === "sold" ? `<button class="btn alt sm" data-act="openPoster" data-id="${esc(h.playerId)}">Poster</button>` : ""}</div>`).join("") : '<div class="empty">No auction history yet.</div>'}</div>`;
 }
+
+function playersView() {
+  const filtered = data.players.filter(p => (!playerFilter.q || p.name.toLowerCase().includes(playerFilter.q.toLowerCase())) && (!playerFilter.pos || p.position === playerFilter.pos));
+  return `<div class="rowflex"><h2>Approved Player Cards</h2><span class="sp"></span><button class="btn sm" data-act="tab" data-id="register">+ Register</button></div><div class="card"><div class="form"><div class="field"><label>Search</label><input id="pfQ" value="${esc(playerFilter.q)}"></div><div class="field"><label>Position</label><select id="pfPos">${opts([["", "All"], ...POSITIONS.map(x => [x, x])], playerFilter.pos)}</select></div></div></div>${filtered.length ? `<div class="cards-grid">${filtered.map(playerCardHtml).join("")}</div>` : '<div class="empty">No approved player cards yet.</div>'}`;
+}
+
 function registerView() {
   const photo = safeUrl(regDraft.photoUrl);
-  return `<h2>Player Registration</h2><div class="card"><div class="form"><div class="field"><label>Full Name *</label><input id="rName"></div><div class="field"><label>Position *</label><select id="rPos">${opts(POSITIONS.map(p => [p, p]), "ST")}</select></div><div class="field"><label>Jersey #</label><input id="rJersey" type="number" min="1" max="99"></div><div class="field"><label>Age</label><input id="rAge" type="number" min="10" max="65"></div><div class="field"><label>Foot</label><select id="rFoot">${opts([["Right", "Right"], ["Left", "Left"], ["Both", "Both"]], "Right")}</select></div><div class="field"><label>Preferred Team</label><select id="rTeam">${opts(data.teams.map(t => [t.id, t.name]), "", "Auction Pool")}</select></div><div class="field"><label>Phone</label><input id="rPhone" type="tel"></div></div><div class="field" style="margin-top:10px"><label>Bio</label><textarea id="rBio"></textarea></div><div style="margin-top:10px"><label>Photo (Cloudinary)</label><input id="rPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"><div class="preview-box" style="margin-top:8px">${photo ? `<img src="${esc(photo)}" alt="Preview">` : ""}<span class="mut">${regDraft.uploading ? "Uploading..." : photo ? "Photo ready" : "No photo"}</span>${photo ? `<button class="btn alt sm" data-act="clearPhoto">Remove</button>` : ""}</div></div><div class="err">${esc(regDraft.error)}</div>${regDraft.submitted ? '<div class="card" style="border-color:var(--neon)">Submitted for admin approval!</div>' : ""}<button class="btn" data-act="submitReg" ${regDraft.uploading || regDraft.submitting ? "disabled" : ""}>Submit Registration</button></div>`;
+  return `<h2>Player Registration</h2><div class="card"><div class="form"><div class="field"><label>Full Name *</label><input id="rName"></div><div class="field"><label>Position *</label><select id="rPos">${opts(POSITIONS.map(p => [p, p]), "ST")}</select></div><div class="field"><label>Jersey #</label><input id="rJersey" type="number" min="1" max="99"></div><div class="field"><label>Age</label><input id="rAge" type="number" min="10" max="65"></div><div class="field"><label>Foot</label><select id="rFoot">${opts([["Right", "Right"], ["Left", "Left"], ["Both", "Both"]], "Right")}</select></div><div class="field"><label>Preferred Team</label><select id="rTeam">${opts(data.teams.map(t => [t.id, t.name]), "", "Auction Pool")}</select></div><div class="field"><label>Phone</label><input id="rPhone" type="tel"></div></div><div class="field" style="margin-top:10px"><label>Bio</label><textarea id="rBio"></textarea></div><div style="margin-top:10px"><div class="field"><label>Photo (Cloudinary)</label><input id="rPhotoFile" type="file" accept="image/jpeg,image/png,image/webp"></div><div class="preview-box" style="margin-top:8px">${photo ? `<img src="${esc(photo)}" alt="Preview">` : ""}<span class="mut">${regDraft.uploading ? "Uploading..." : photo ? "Photo ready" : "No photo"}</span>${photo ? `<button class="btn alt sm" data-act="clearPhoto">Remove</button>` : ""}</div></div><div class="err">${esc(regDraft.error)}</div>${regDraft.submitted ? '<div class="card" style="border-color:var(--neon)">Submitted for admin approval!</div>' : ""}<button class="btn" data-act="submitReg">Submit Registration</button></div>`;
 }
+
 function adminView() {
   const filter = adminSel.regFilter || "pending";
   const listRegs = registrations.filter(r => filter === "all" ? true : (r.status || "pending") === filter);
   const teamOpts = data.teams.map(t => [t.id, t.name]);
-  return `<h2>Registrations</h2><div class="card"><div class="rowflex" style="margin-bottom:10px">${[["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]].map(([k, l]) => `<button class="btn sm ${filter === k ? "" : "alt"}" data-act="regFilter" data-id="${k}">${l}</button>`).join("")}</div>${listRegs.length ? listRegs.map(r => `<div class="pl"><div><b>${esc(r.name)}</b> <span class="chip b">${esc(r.position || "PLY")}</span> ${regBadge(r.status || "pending")}</div><div class="rowflex"><select id="apTeam-${esc(r.id)}" style="width:auto">${opts(teamOpts, r.preferredTeamId || "", "Pool")}</select><button class="btn sm" data-act="approveReg" data-id="${esc(r.id)}">Approve</button><button class="btn alt sm" data-act="rejectReg" data-id="${esc(r.id)}">Reject</button><button class="btn dng sm" data-act="delReg" data-id="${esc(r.id)}">Del</button></div></div>`).join("") : '<div class="empty">No registrations.</div>'}</div><h2>Default Purse</h2><div class="card"><div class="rowflex"><input id="purseDef" type="number" value="${data.auction.purseDefault || DEFAULT_PURSE}"><button class="btn" data-act="savePurseDefault">Apply All</button></div></div>`;
-}
-function homeView() {
-  return `<div class="grid"><div class="stat"><b>${data.teams.length}</b><small>Teams</small></div><div class="stat"><b>${data.players.length}</b><small>Players</small></div><div class="stat"><b>${data.matches.filter(m => m.status === "ft").length}</b><small>Played</small></div><div class="stat"><b>${data.events.filter(e => e.type === "goal").length}</b><small>Goals</small></div></div><h2>Live Now</h2>${list(data.matches.filter(m => m.status === "live"), "No live matches.")}<h2>Upcoming</h2>${list(data.matches.filter(m => m.status === "upcoming").slice(0, 3), "No upcoming matches.")}<h2>Recent Results</h2>${list(data.matches.filter(m => m.status === "ft").slice(-3).reverse(), "No results yet.")}`;
+  const b = s => s === "approved" ? '<span class="badge b-ok">APPROVED</span>' : s === "rejected" ? '<span class="badge b-rej">REJECTED</span>' : '<span class="badge b-pend">PENDING</span>';
+  return `<h2>Registrations</h2><div class="card"><div class="rowflex" style="margin-bottom:10px">${[["pending", "Pending"], ["approved", "Approved"], ["rejected", "Rejected"], ["all", "All"]].map(([k, l]) => `<button class="btn sm ${filter === k ? "" : "alt"}" data-act="regFilter" data-id="${k}">${l}</button>`).join("")}</div>${listRegs.length ? listRegs.map(r => `<div class="pl"><div><b>${esc(r.name)}</b> <span class="chip b">${esc(r.position || "PLY")}</span> ${b(r.status || "pending")}</div><div class="rowflex"><select id="apTeam-${esc(r.id)}" style="width:auto">${opts(teamOpts, r.preferredTeamId || "", "Pool")}</select><button class="btn sm" data-act="approveReg" data-id="${esc(r.id)}">Approve</button><button class="btn alt sm" data-act="rejectReg" data-id="${esc(r.id)}">Reject</button><button class="btn dng sm" data-act="delReg" data-id="${esc(r.id)}">Del</button></div></div>`).join("") : '<div class="empty">No registrations.</div>'}</div><h2>Default Purse</h2><div class="card"><div class="rowflex"><input id="purseDef" type="number" value="${data.auction.purseDefault || DEFAULT_PURSE}"><button class="btn" data-act="savePurseDefault">Apply All</button></div></div>`;
 }
 
-const TABS = [["auction", "Auction"], ["home", "Home"], ["live", "Live"], ["fixtures", "Fixtures"], ["results", "Results"], ["table", "Table"], ["teams", "Teams"], ["players", "Player Cards"], ["register", "Register"], ["scorers", "Scorers"]];
+function homeView() {
+  return `<div class="grid"><div class="stat"><b>${data.teams.length}</b><small>Teams</small></div><div class="stat"><b>${data.players.length}</b><small>Players</small></div><div class="stat"><b>${data.matches.length}</b><small>Matches</small></div><div class="stat"><b>${data.events.length}</b><small>Events</small></div></div>`;
+}
+
+const TABS = [["auction", "Auction"], ["home", "Home"], ["players", "Player Cards"], ["register", "Register"]];
 function render() {
   const tabs = isAdmin ? [...TABS, ["admin", "Admin"]] : TABS;
   $("nav").innerHTML = tabs.map(([k, l]) => `<button class="${tab === k ? "on" : ""}" data-act="tab" data-id="${k}">${l}</button>`).join("");
   if (!loaded) { $("view").innerHTML = '<div class="empty">Loading…</div>'; return; }
-  const views = { home: homeView, live: () => list(data.matches.filter(m => m.status === "live"), "No live matches."), fixtures: () => list(data.matches.filter(m => m.status !== "ft"), "No fixtures."), results: () => list(data.matches.filter(m => m.status === "ft"), "No results."), table: pointsTable, teams: teamsView, players: playersView, auction: auctionView, register: registerView, scorers: scorersView, admin: () => isAdmin ? adminView() : "" };
-  $("view").innerHTML = (views[tab] || views.home)();
+  const views = { home: homeView, players: playersView, auction: auctionView, register: registerView, admin: () => isAdmin ? adminView() : "" };
+  $("view").innerHTML = (views[tab] || views.auction)();
 }
 function safeRender() {
   const a = document.activeElement;
-  if ((tab === "admin" || tab === "register" || tab === "players" || tab === "auction") && a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("view").contains(a)) { pendingRender = true; return; }
+  if (a && /^(INPUT|SELECT|TEXTAREA)$/.test(a.tagName) && $("view").contains(a)) { pendingRender = true; return; }
   pendingRender = false; render();
 }
 document.addEventListener("focusout", () => { if (pendingRender) setTimeout(safeRender, 250); });
@@ -405,8 +332,6 @@ const actions = {
     try { await signInWithEmailAndPassword(auth, email, $("lPass").value); $("loginModal").classList.remove("on"); $("lPass").value = ""; tab = "auction"; }
     catch { $("lErr").textContent = "Login failed."; }
   },
-  shareMatch: el => { const m = data.matches.find(x => x.id === el.dataset.id); if (m) wa(`${tName(m.home)} ${scoreTxt(m)} ${tName(m.away)}\n${SITE}`); },
-  shareTable: () => wa(table().map((r, i) => `${i + 1}. ${r.name} - ${r.pts} pts`).join("\n")),
   sharePlayer: el => { const p = pById(el.dataset.id); if (p) wa(`${p.name} (${p.position || "PLY"}) · ${tName(p.teamId)}\n${SITE}`); },
   shareAuction: () => { const a = data.auction, p = pById(a.activePlayerId); wa(`Auction: ${p ? p.name : ""} ₹${a.currentBid || 0}\n${SITE}`); },
   savePurseDefault: () => { const amt = Math.max(0, parseInt(val("purseDef"), 10) || DEFAULT_PURSE); data.auction.purseDefault = amt; data.auction.purses = {}; data.teams.forEach(t => data.auction.purses[t.id] = amt); save(); toast("Purse updated"); render(); },
@@ -429,7 +354,7 @@ const actions = {
 document.addEventListener("click", e => {
   const el = e.target.closest("[data-act]");
   if (!el || !actions[el.dataset.act]) return;
-  const pub = ["tab", "auth", "closeLogin", "closePoster", "openPoster", "sharePosterFile", "doLogin", "shareMatch", "shareTable", "sharePlayer", "shareAuction", "clearPhoto", "submitReg"];
+  const pub = ["tab", "auth", "closeLogin", "closePoster", "openPoster", "sharePosterFile", "doLogin", "sharePlayer", "shareAuction", "clearPhoto", "submitReg"];
   if (!isAdmin && !pub.includes(el.dataset.act)) return;
   actions[el.dataset.act](el);
 });
@@ -448,8 +373,7 @@ $("lPass").addEventListener("keydown", e => { if (e.key === "Enter") actions.doL
 $("loginModal").addEventListener("click", e => { if (e.target.id === "loginModal") actions.closeLogin(); });
 $("posterModal").addEventListener("click", e => { if (e.target.id === "posterModal") actions.closePoster(); });
 
-bindRegistrationsListener();
 render();
 </script>
 </body>
-</html>
+</html> 
